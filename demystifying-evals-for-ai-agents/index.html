@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demystifying evals for AI agents · 中英对照全文</title>
+<style>
+:root{--paper:#fbfaf7;--ink:#1c1f25;--muted:#5d6372;--line:#e3e1d8;--soft:#f2f0e9;--accent:#2f5d50;--ipa:#8a5a00;
+  --zh:ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --en:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --ipa-font:"Charis SIL","Doulos SIL","Lucida Grande","Lucida Sans Unicode","Arial Unicode MS","Segoe UI",serif;}
+@media (prefers-color-scheme: dark){:root{--paper:#14161a;--ink:#e7e8ea;--muted:#9aa1b0;--line:#2b2f37;--soft:#1c2027;--accent:#84c7b2;--ipa:#d9b563;}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--zh);font-size:16px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:48px 28px 96px}
+header.top{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:6px}
+h1{font-family:var(--en);font-size:2.1rem;line-height:1.22;margin:0 0 4px;font-weight:600;text-wrap:balance;letter-spacing:0}
+h1 .zh-title{display:block;font-family:var(--zh);font-size:1.3rem;color:var(--muted);font-weight:500;margin-top:8px}
+.meta{color:var(--muted);font-size:.88rem;line-height:1.75;margin:14px 0 0}
+.meta a{color:var(--accent)}
+.tools{display:flex;gap:14px;align-items:center;margin-top:16px;flex-wrap:wrap}
+button{font:inherit;font-size:.85rem;line-height:1.4;padding:5px 14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+.legend{font-size:.82rem;color:var(--muted)}
+nav.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 32px;margin:0;padding:16px 0 10px;border-bottom:1px solid var(--line);font-size:.92rem}
+nav.toc a{color:var(--ink);text-decoration:none;display:flex;gap:10px;padding:4px 0;align-items:baseline}
+nav.toc a:hover{color:var(--accent)}
+nav.toc .n{color:var(--muted);font-variant-numeric:tabular-nums;min-width:1.7em;font-family:var(--en)}
+nav.toc .en-t{font-family:var(--en);font-size:1.02rem}
+nav.toc small{display:block;color:var(--muted);font-size:.8rem;line-height:1.45}
+section.sec{padding-top:44px}
+.sec-h{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.sec-h .num{font-family:var(--en);font-size:.95rem;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.sec-h h2{font-family:var(--en);font-size:1.5rem;line-height:1.28;margin:0;font-weight:600;text-wrap:balance}
+.sec-h .zh-h{display:block;font-family:var(--zh);font-size:1rem;color:var(--muted);font-weight:500;margin-top:2px}
+.sub-h{font-family:var(--en);font-size:1.18rem;font-weight:600;line-height:1.35;margin:0;padding:26px 0 4px;border-top:1px solid var(--line)}
+.sub-h .zh-h{display:block;font-family:var(--zh);font-size:.95rem;color:var(--muted);font-weight:500;margin-top:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.col{padding:16px 24px 16px 0;min-width:0}
+.col.zh{border-left:1px solid var(--line);padding-left:24px;padding-right:0;font-size:.96rem;line-height:1.9}
+.col.en{font-family:var(--en);font-size:1.06rem;line-height:1.62}
+.col p{margin:0 0 .65em}
+.col p:last-child,.col ul:last-child{margin-bottom:0}
+.col ul{margin:0 0 .65em;padding-left:1.2em}
+.col li{margin:0 0 .3em}
+.ipa{font-family:var(--ipa-font);font-style:normal;font-size:.84em;color:var(--ipa);margin-left:.15em;white-space:nowrap;font-weight:400;letter-spacing:0;line-height:1}
+body.no-ipa .ipa{display:none}
+.col.en strong{font-weight:700}
+.col.zh strong{font-weight:600}
+.cap{color:var(--muted);font-size:.82rem;padding:8px 0 0;margin:0}
+.cap .en-c{font-family:var(--en);font-style:italic;font-size:.95rem}
+.col.en .cap{font-style:italic}
+.tbl{width:100%;border-collapse:collapse;line-height:1.55}
+.col.en .tbl{font-family:var(--en);font-size:.95rem}
+.col.zh .tbl{font-size:.86rem}
+.tbl .ipa,.lead .ipa,.cap .ipa{font-size:.9em}
+.tbl th{text-align:left;color:var(--muted);font-weight:600;font-size:.74rem;border-bottom:1px solid var(--line);padding:5px 10px 5px 0;white-space:nowrap;font-family:var(--zh)}
+.tbl td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl ul{margin:0;padding-left:1.1em;font-size:.92em}
+.tbl li{margin:0 0 .2em}
+pre.code{font-family:var(--mono);font-size:.76rem;line-height:1.55;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-x:auto;margin:0;white-space:pre;tab-size:2}
+pre.code.zh-note{font-family:var(--zh);font-size:.82rem;line-height:1.75;white-space:pre-wrap}
+.m{font-family:var(--en);font-size:1.06rem;font-weight:700;margin:0 0 2px;line-height:1.35}
+.col.zh .m{font-family:var(--zh);font-size:.98rem;font-weight:600}
+.lead{font-family:var(--en);font-style:italic;color:var(--muted);font-size:.95rem;margin:0 0 8px}
+.col.zh .lead{font-family:var(--zh);font-style:normal;font-size:.88rem;margin:0 0 8px}
+.lbl{font-size:.76rem;color:var(--muted);margin:10px 0 3px;font-weight:600}
+footer{border-top:2px solid var(--ink);margin-top:56px;padding-top:16px;color:var(--muted);font-size:.84rem;line-height:1.8}
+footer a{color:var(--accent)}
+@media (max-width:820px){
+  .wrap{padding:26px 18px 72px}
+  h1{font-size:1.55rem}
+  nav.toc{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .col{padding:12px 0}
+  .col.zh{border-left:0;border-top:1px dashed var(--line);padding-left:0;padding-top:12px}
+  .col::before{content:attr(data-l);display:block;font-family:var(--zh);font-size:.7rem;color:var(--muted);margin-bottom:3px}
+  .col.en{font-size:1rem}
+  .sec-h h2{font-size:1.2rem}
+  .sub-h{font-size:1.05rem}
+}
+
+@media (max-width:820px){
+  .tbl{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tbl th,.tbl .ipa{white-space:normal}
+  .tbl td{padding-right:8px}
+}
+
+figure.fig{margin:0;padding:22px 0;border-top:1px solid var(--line)}
+figure.fig img{display:block;width:100%;max-width:860px;height:auto;border:1px solid var(--line);border-radius:6px}
+figure.fig figcaption{margin-top:8px;color:var(--muted);font-size:.85rem;line-height:1.6}
+figure.fig .en-c{font-family:var(--en);font-style:italic;font-size:.95rem}
+.col.en a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.col.en a:hover{text-decoration-thickness:2px}
+h3.sub-h{margin:0;font-weight:600}
+@media (prefers-color-scheme: dark){figure.fig img{filter:brightness(.9)}}
+@page{margin:16mm}
+@media print{
+  body{background:#fff;color:#000}
+  .wrap{padding:0;max-width:none}
+  .tools{display:none}
+  nav.toc a{color:#000}
+  .row,.tbl,.sub-h{break-inside:avoid}
+  .col.zh{font-size:.86rem}
+  .col.en{font-size:.95rem}
+}
+
+.sec-h + .row, .sub-h + .row{border-top:0}
+.sub-h + .sub-h{padding-top:0;border-top:0}
+code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 4px;border-radius:3px}
+.col.zh em{font-style:normal;font-weight:600}
+.sec-h{border-bottom:2px solid var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>Demystifying evals for AI agents<span class="zh-title">揭开 AI 智能体评估的面纱</span></h1>
+  <p class="meta">Anthropic Research · Engineering 团队 · 发布于 2026 年 1 月 9 日 · 正文 8 节 + 致谢<br>原文：<a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">anthropic.com/research/demystifying-evals-for-ai-agents</a> · 逐段对照译文（左原文，右译文） · 译文日期 2026-12-28</p>
+  <div class="tools">
+    <button id="ipaBtn" type="button" aria-pressed="true">隐藏音标</button>
+    <span class="legend">生僻词与术语在原文旁以 /音标/ 标注，采用英式标准发音（British IPA，Cambridge / Oxford 体例）</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目录">
+  <a href="#s1"><span class="n">01</span><span class="en-t">Introduction<small>引言</small></span></a>
+  <a href="#s2"><span class="n">02</span><span class="en-t">The structure of an evaluation<small>评估的结构</small></span></a>
+  <a href="#s3"><span class="n">03</span><span class="en-t">Why build evaluations?<small>为什么要做评估？</small></span></a>
+  <a href="#s4"><span class="n">04</span><span class="en-t">How to evaluate AI agents<small>如何评估 AI 智能体</small></span></a>
+  <a href="#s5"><span class="n">05</span><span class="en-t">Going from zero to one<small>从 0 到 1：打造优秀智能体评估的路线图</small></span></a>
+  <a href="#s6"><span class="n">06</span><span class="en-t">How evals fit with other methods<small>评估如何与其他方法配合，全面理解智能体</small></span></a>
+  <a href="#s7"><span class="n">07</span><span class="en-t">Conclusion<small>结论</small></span></a>
+  <a href="#s8"><span class="n">08</span><span class="en-t">Appendix: Eval frameworks<small>附录：评估框架</small></span></a>
+  <a href="#s9"><span class="n">09</span><span class="en-t">Acknowledgments<small>致谢</small></span></a>
+</nav>
+
+<main>
+<section class="sec" id="s1">
+  <div class="sec-h"><span class="num">01</span><h2>Introduction<span class="zh-h">引言</span></h2></div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Good evaluations help teams ship AI agents more confidently. Without them, it’s easy to get stuck in reactive<span class="ipa">/riˈæktɪv/</span> loops—catching issues only in production, where fixing one failure creates others. Evals make problems and behavioral changes visible before they affect users, and their value compounds over the lifecycle<span class="ipa">/ˈlaɪfsaɪkl/</span> of an agent.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>好的评估能帮助团队更有信心地交付 AI 智能体。没有评估，团队很容易陷入被动循环——问题只有在生产环境中才暴露，而每修好一个故障，又冒出一堆新问题。评估让问题与行为变化在影响用户之前就显现出来，其价值会随着智能体生命周期不断累积。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>As we described in <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>, agents operate over many turns: calling tools, modifying state, and adapting based on intermediate results. These same capabilities that make AI agents useful—autonomy<span class="ipa">/ɔːˈtɒnəmi/</span>, intelligence, and flexibility—also make them harder to evaluate.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>正如我们在《Building effective agents（构建高效智能体）》一文中所说，智能体会在许多轮次中持续运作：调用工具、修改状态，并根据中间结果调整行动。让 AI 智能体有用的那些能力——自主性、智能与灵活性——同时也让它们更难被评估。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Through our internal work and with customers at the frontier of agent development, we’ve learned how to design more rigorous<span class="ipa">/ˈrɪɡərəs/</span> and useful evals for agents. Here’s what’s worked across a range of agent architectures<span class="ipa">/ˈɑːkɪtektʃəz/</span> and use cases in real-world deployment.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>通过内部实践，以及与处于智能体开发前沿的客户合作，我们学会了如何为智能体设计更严谨、更实用的评估。下面这些经验，已在真实部署中的多种智能体架构与用例上得到验证。</p></div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <div class="sec-h"><span class="num">02</span><h2>The structure of an evaluation<span class="zh-h">评估的结构</span></h2></div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>An <strong>evaluation</strong> (“eval” <span class="ipa">/ˈiːvæl/</span>) is a test for an AI system: give an AI an input, then apply grading logic to its output to measure success. In this post, we focus on <strong>automated evals</strong> that can be run during development without real users.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>评估（evaluation，简称 eval）是对 AI 系统的一种测试：给 AI 一个输入，再用评分逻辑处理它的输出，以此衡量成功与否。本文聚焦于可在开发期间运行、无需真实用户参与的<strong>自动评估</strong>。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Single-turn evaluations</strong> are straightforward: a prompt, a response, and grading logic. For earlier LLMs, single-turn, non-agentic evals were the main evaluation method. As AI capabilities have advanced, <strong>multi-turn evaluations</strong> have become increasingly common.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>单轮评估</strong>简单直接：一个提示词、一个回答，再加一套评分逻辑。在早期的 LLM 时代，单轮的、非智能体式的评估是主要方法。随着 AI 能力提升，<strong>多轮评估</strong>变得越来越普遍。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>In a simple eval, an agent processes a prompt, and a <strong>grader</strong><span class="ipa">/ˈɡreɪdə(r)/</span> checks if the output matches expectations. For a more complex multi-turn eval, a coding agent receives tools, a task (building an MCP server in this case), and an environment, executes an “agent loop” (tool calls and reasoning), and updates the environment with the implementation<span class="ipa">/ˌɪmplɪmenˈteɪʃn/</span>. Grading then uses unit tests to verify the working MCP server.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>在简单的评估中，智能体处理一条提示词，评分器（grader）检查输出是否符合预期。在更复杂的多轮评估中，编程智能体会拿到工具、一个任务（此处是构建一个 MCP 服务器）和一个环境，执行“智能体循环”（工具调用与推理），并通过实现代码更新环境。随后由单元测试评分，验证 MCP 服务器能否正常工作。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Agent evaluations</strong> are even more complex. Agents use tools across many turns, modifying state in the environment and adapting as they go—which means mistakes can propagate<span class="ipa">/ˈprɒpəɡeɪt/</span> and compound<span class="ipa">/kəmˈpaʊnd/</span>. Frontier models can also find creative solutions that surpass<span class="ipa">/səˈpɑːs/</span> the limits of static evals. For instance, Opus 4.5 solved a <a href="https://github.com/sierra-research/tau2-bench">τ2-bench</a> problem about booking a flight by discovering a loophole<span class="ipa">/ˈluːphəʊl/</span> in the policy. It “failed” the evaluation as written, but actually came up with a better solution for the user.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>智能体评估</strong>还要更复杂。智能体跨多个轮次使用工具，边做边修改环境状态、随机应变——这意味着错误会传播并叠加放大。前沿模型还可能给出超越静态评估边界的创造性解法。例如，Opus 4.5 在解决 τ2-bench 一道订机票的题目时，发现了政策中的一个漏洞。按评估的字面标准它“失败”了，但它实际上为用户找到了更好的解法。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>When building agent evaluations, we use the following definitions:</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>在构建智能体评估时，我们使用以下定义：</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><ul>
+      <li>A <strong>task</strong> (a.k.a <strong>problem</strong> or <strong>test case</strong>) is a single test with defined inputs and success criteria<span class="ipa">/kraɪˈtɪəriə/</span>.</li>
+      <li>Each attempt at a task is a <strong>trial</strong>. Because model outputs vary between runs, we run multiple trials to produce more consistent results.</li>
+      <li>A <strong>grader</strong> is logic that scores some aspect of the agent’s performance. A task can have multiple graders, each containing multiple assertions<span class="ipa">/əˈsɜːʃnz/</span> (sometimes called <strong>checks</strong>).</li>
+    </ul></div>
+    <div class="col zh" data-l="译文 · 中文"><ul>
+      <li><strong>任务</strong>（task，也叫问题或测试用例）是一次单独的测试，有明确的输入与成功标准。</li>
+      <li>对同一任务的每一次尝试称为一次<strong>试验</strong>（trial）。由于模型每次运行的输出会有差异，我们会跑多次试验以获得更一致的结果。</li>
+      <li><strong>评分器</strong>（grader）是对智能体某方面表现打分的逻辑。一个任务可以有多个评分器，每个评分器又包含多条断言（assertion，有时也称检查项 checks）。</li>
+    </ul></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><ul>
+      <li>A <strong>transcript</strong><span class="ipa">/ˈtrænskrɪpt/</span> (also called a <strong>trace</strong> or <strong>trajectory</strong><span class="ipa">/trəˈdʒektəri/</span>) is the complete record of a trial, including outputs, tool calls, reasoning, intermediate results, and any other interactions. For the Anthropic API, this is the full messages array at the end of an eval run - containing all the calls to the API and all of the returned responses during the evaluation.</li>
+      <li>The <strong>outcome</strong> is the final state in the environment at the end of the trial. A flight-booking agent might say “Your flight has been booked” at the end of the transcript, but the outcome is whether a reservation<span class="ipa">/ˌrezəˈveɪʃn/</span> exists in the environment’s SQL database.</li>
+    </ul></div>
+    <div class="col zh" data-l="译文 · 中文"><ul>
+      <li><strong>记录</strong>（transcript，也叫 trace 或轨迹 trajectory）是一次试验的完整记录，包括输出、工具调用、推理、中间结果以及其他一切交互。对 Anthropic API 来说，它就是评估运行结束时的完整 messages 数组——包含评估期间对 API 的所有调用以及所有返回的响应。</li>
+      <li><strong>结果</strong>（outcome）是试验结束时环境中的最终状态。订票智能体可能在记录结尾说“您的航班已订好”，但真正的结果要看环境的 SQL 数据库里是否存在一条预订记录。</li>
+    </ul></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><ul>
+      <li>An <strong>evaluation harness</strong><span class="ipa">/ˈhɑːnɪs/</span> is the infrastructure that runs evals end-to-end. It provides instructions and tools, runs tasks concurrently<span class="ipa">/kənˈkʌrəntli/</span>, records all the steps, grades outputs, and aggregates<span class="ipa">/ˈæɡrɪɡeɪts/</span> results.</li>
+      <li>An <strong>agent harness</strong> (or <strong>scaffold</strong><span class="ipa">/ˈskæfəʊld/</span>) is the system that enables a model to act as an agent: it processes inputs, orchestrates<span class="ipa">/ˈɔːkɪstreɪts/</span> tool calls, and returns results. When we evaluate “an agent,” we’re evaluating the harness <em>and</em> the model working together. For example, <a href="https://claude.com/product/claude-code">Claude Code</a> is a flexible agent harness, and we used its core primitives<span class="ipa">/ˈprɪmətɪvz/</span> through the <a href="https://platform.claude.com/docs/en/agent-sdk/overview">Agent SDK</a> to build our long-running agent harness.</li>
+    </ul></div>
+    <div class="col zh" data-l="译文 · 中文"><ul>
+      <li><strong>评估框架</strong>（evaluation harness）是端到端运行评估的基础设施：它提供指令与工具、并发执行任务、记录所有步骤、对输出评分，并汇总结果。</li>
+      <li><strong>智能体框架</strong>（agent harness，或称脚手架 scaffold）是让模型能够像智能体一样行动的系统：它处理输入、编排工具调用并返回结果。我们评估“一个智能体”时，评估的是框架与模型协同工作的整体。例如，Claude Code 就是一个灵活的智能体框架；我们通过 Agent SDK 使用它的核心原语（primitives），构建了长时运行的智能体框架。</li>
+    </ul></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><ul>
+      <li>An <strong>evaluation suite</strong><span class="ipa">/swiːt/</span> is a collection of tasks designed to measure specific capabilities or behaviors. Tasks in a suite typically share a broad goal. For instance, a customer support eval suite might test refunds, cancellations, and escalations<span class="ipa">/ˌeskəˈleɪʃnz/</span>.</li>
+    </ul></div>
+    <div class="col zh" data-l="译文 · 中文"><ul>
+      <li><strong>评估套件</strong>（evaluation suite）是一组为衡量特定能力或行为而设计的任务集合。同一套件中的任务通常服务于一个共同的大目标。例如，客服评估套件可能会测试退款、取消订单和问题升级等场景。</li>
+    </ul></div>
+  </div>
+  <figure class="fig">
+    <img src="assets/fig-components.webp" alt="Components of evaluations for agents" loading="lazy">
+    <figcaption><span class="en-c">Components of evaluations for agents.</span>　智能体评估的组成要素。</figcaption>
+  </figure>
+</section>
+
+<section class="sec" id="s3">
+  <div class="sec-h"><span class="num">03</span><h2>Why build evaluations?<span class="zh-h">为什么要做评估？</span></h2></div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>When teams first start building agents, they can get surprisingly far through a combination of manual testing, <a href="https://en.wikipedia.org/wiki/Eating_your_own_dog_food">dogfooding</a><span class="ipa">/ˈdɒɡfuːdɪŋ/</span>, and intuition<span class="ipa">/ˌɪntjuˈɪʃn/</span>. More rigorous evaluation may even seem like overhead<span class="ipa">/ˈəʊvəhed/</span> that slows down shipping. But after the early prototyping<span class="ipa">/ˈprəʊtətaɪpɪŋ/</span> stages, once an agent is in production and has started scaling, building without evals starts to break down.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>团队刚开始做智能体时，靠手工测试、内部自用（dogfooding）和直觉，往往能走得出奇地远。更严谨的评估甚至看起来像是拖慢上线速度的额外开销。但过了早期的原型阶段，一旦智能体进入生产环境并开始上规模，没有评估的开发方式就会开始崩塌。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>The breaking point often comes when users report the agent feels worse after changes, and the team is “flying blind” with no way to verify except to guess and check. Absent evals, debugging is reactive: wait for complaints, reproduce manually, fix the bug, and hope nothing else regressed<span class="ipa">/rɪˈɡrest/</span>. Teams can’t distinguish real regressions<span class="ipa">/rɪˈɡreʃnz/</span> from noise, automatically test changes against hundreds of scenarios<span class="ipa">/səˈnɑːriəʊz/</span> before shipping, or measure improvements.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>崩溃点常常出现在用户反馈“改完之后智能体变差了”，而团队却在“盲飞”：除了猜了再试，没有任何验证手段。没有评估，调试就是被动的：等投诉、手工复现、修 bug，然后祈祷别处没有退化。团队无法区分真正的回归（regression）和噪声，无法在上线前自动用数百个场景测试改动，也无法衡量改进幅度。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>We’ve seen this progression play out many times. For instance, Claude Code started with fast iteration<span class="ipa">/ˌɪtəˈreɪʃn/</span> based on feedback from Anthropic employees and external users. Later, we added evals—first for narrow areas like concision<span class="ipa">/kənˈsɪʒn/</span> and file edits, and then for more complex behaviors like over-engineering. These evals helped identify issues, guide improvements, and focus research-product collaborations<span class="ipa">/kəˌlæbəˈreɪʃnz/</span>. Combined with production monitoring, A/B tests, user research, and more, evals provide signals to continue improving Claude Code as it scales.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>这样的历程我们见过很多次。比如 Claude Code 最初靠 Anthropic 内部员工和外部用户的反馈快速迭代。后来我们才加入评估——先针对简洁性（concision）和文件编辑等较窄的领域，再扩展到过度设计（over-engineering）这类更复杂的行为。这些评估帮我们发现问题、指导改进，也让研究与产品的协作更有焦点。再结合生产环境监控、A/B 测试、用户研究等手段，评估为 Claude Code 在规模扩大过程中持续改进提供了信号。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Writing evals is useful at any stage in the agent lifecycle. Early on, evals force product teams to specify what success means for the agent, while later they help uphold a consistent quality bar.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>在智能体生命周期的任何阶段，写评估都有用。早期，评估会倒逼产品团队把“什么叫成功”说清楚；后期，它帮助维持一致的质量标准。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><a href="https://www.descript.com/">Descript</a>’s agent helps users edit videos, so they built evals around three dimensions<span class="ipa">/daɪˈmenʃnz/</span> of a successful editing workflow: don’t break things, do what I asked, and do it well. They evolved from manual grading to LLM graders with criteria defined by the product team and periodic human calibration<span class="ipa">/ˌkælɪˈbreɪʃn/</span>, and now regularly run two separate suites for quality benchmarking<span class="ipa">/ˈbentʃmɑːkɪŋ/</span> and regression testing. The <a href="https://bolt.new/">Bolt</a> AI team started building evals later, after they already had a widely used agent. In 3 months, they built an eval system that runs their agent and grades outputs with static analysis, uses browser agents to test apps, and employs LLM judges for behaviors like instruction following.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>Descript 的智能体帮用户剪辑视频，于是他们围绕成功剪辑工作流的三个维度来构建评估：别弄坏东西、照我说的做、做得好。他们的评分方式从人工评分演进到由产品团队定义标准的 LLM 评分器，并定期用人工校准；如今他们常规运行两套独立的评估套件，一套做质量基准，一套做回归测试。Bolt 的 AI 团队则起步较晚，是在产品已有大量用户之后才开始做评估。3 个月里，他们建起一套评估体系：运行自己的智能体、用静态分析给输出打分、用浏览器智能体测试应用，并用 LLM 评委评估指令遵循等行为。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Some teams create evals at the start of development; others add them once at scale when evals become a bottleneck<span class="ipa">/ˈbɒtlnek/</span> for improving the agent. Evals are especially useful at the start of agent development to explicitly encode<span class="ipa">/ɪnˈkəʊd/</span> expected behavior. Two engineers reading the same initial spec could come away with different interpretations<span class="ipa">/ɪnˌtɜːprɪˈteɪʃnz/</span> on how the AI should handle edge cases. An eval suite resolves this ambiguity<span class="ipa">/ˌæmbɪˈɡjuːəti/</span>. Regardless of when they’re created, evals help accelerate<span class="ipa">/əkˈseləreɪt/</span> development.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>有的团队在开发伊始就创建评估；有的团队等到规模上来了、评估成为改进智能体的瓶颈时才补。在开发初期，评估尤其有用，因为它能把预期行为明确地写下来。两名工程师读同一份初始设计文档，对 AI 该如何处理边界情况可能得出不同理解，一套评估就能消除这种歧义。无论何时创建，评估都在帮助加速开发。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Evals also shape how quickly you can adopt new models. When more powerful models come out, teams without evals face weeks of testing while competitors with evals can quickly determine the model’s strengths, tune their prompts, and upgrade in days.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>评估还决定了你能多快用上新模型。更强的模型发布时，没有评估的团队要面对数周测试；而已有评估的竞争对手能迅速判断模型的强项、调整提示词，几天内就完成升级。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Once evals exist, you get baselines<span class="ipa">/ˈbeɪslaɪnz/</span> and regression tests for free: latency<span class="ipa">/ˈleɪtənsi/</span>, token usage, cost per task, and error rates can be tracked on a static bank of tasks. Evals can also become the highest-bandwidth communication channel between product and research teams, defining metrics<span class="ipa">/ˈmetrɪks/</span> researchers can optimize against. Clearly, evals have wide-ranging benefits beyond tracking regressions and improvements. Their compounding<span class="ipa">/kəmˈpaʊndɪŋ/</span> value is easy to miss given that costs are visible upfront while benefits accumulate later.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>一旦有了评估，基线和回归测试就是白送的：延迟、token 用量、单任务成本和错误率，都能在一组固定的任务库上持续追踪。评估还可以成为产品团队与研究团队之间带宽最高的沟通渠道，把研究人员可以据此优化的指标明确下来。显然，评估的益处远不止追踪回归与改进。只是成本立竿见影、收益却要慢慢累积，它的复利价值很容易被忽视。</p></div>
+  </div>
+</section>
+<section class="sec" id="s4">
+  <div class="sec-h"><span class="num">04</span><h2>How to evaluate AI agents<span class="zh-h">如何评估 AI 智能体</span></h2></div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>We see several common types of agents deployed at scale today, including coding agents, research agents, computer use agents, and conversational<span class="ipa">/ˌkɒnvəˈseɪʃənl/</span> agents. Each type may be deployed across a wide variety of industries, but they can be evaluated using similar techniques. You don’t need to invent an evaluation from scratch. The sections below describe proven techniques for several agent types. Use these methods as a foundation, then extend them to your domain.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>目前大规模部署的智能体主要有几类：编程智能体、研究智能体、计算机操作智能体（computer use agents）和对话智能体。它们可能落在千差万别的行业里，但评估手法是共通的。你不必从零发明一套评估。下面几节会介绍几种智能体类型上已被验证的方法，以这些方法为基础，再延伸到你的领域即可。</p></div>
+  </div>
+
+  <h3 class="sub-h">Types of graders for agents<span class="zh-h">智能体的评分器类型</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Agent evaluations typically combine three types of graders: code-based, model-based, and human. Each grader evaluates some portion of either the transcript or the outcome. An essential component of effective evaluation design is to choose the right graders for the job.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>智能体评估通常组合三类评分器：基于代码的、基于模型的、人工的。每个评分器评估记录或结果中的某一部分。有效评估设计的关键一环，是为具体任务选对评分器。</p></div>
+  </div>
+
+  <h3 class="sub-h">Code-based graders<span class="zh-h">基于代码的评分器</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><table class="tbl">
+      <thead><tr><th>Methods</th><th>Strengths</th><th>Weaknesses</th></tr></thead>
+      <tbody><tr>
+        <td><ul>
+          <li>String match checks (exact, regex<span class="ipa">/ˈriːɡeks/</span>, fuzzy<span class="ipa">/ˈfʌzi/</span>, etc.)</li>
+          <li>Binary<span class="ipa">/ˈbaɪnəri/</span> tests (fail-to-pass, pass-to-pass)</li>
+          <li>Static analysis (lint<span class="ipa">/lɪnt/</span>, type, security)</li>
+          <li>Outcome verification<span class="ipa">/ˌverɪfɪˈkeɪʃn/</span></li>
+          <li>Tool calls verification (tools used, parameters<span class="ipa">/pəˈræmɪtəz/</span>)</li>
+          <li>Transcript analysis (turns taken, token usage)</li>
+        </ul></td>
+        <td><ul>
+          <li>Fast</li><li>Cheap</li><li>Objective<span class="ipa">/əbˈdʒektɪv/</span></li><li>Reproducible<span class="ipa">/ˌriːprəˈdjuːsəbl/</span></li><li>Easy to debug</li><li>Verify specific conditions</li>
+        </ul></td>
+        <td><ul>
+          <li>Brittle<span class="ipa">/ˈbrɪtl/</span> to valid variations that don’t match expected patterns exactly</li>
+          <li>Lacking in nuance<span class="ipa">/ˈnjuːɑːns/</span></li>
+          <li>Limited for evaluating some more subjective<span class="ipa">/səbˈdʒektɪv/</span> tasks</li>
+        </ul></td>
+      </tr></tbody>
+    </table></div>
+    <div class="col zh" data-l="译文 · 中文"><table class="tbl">
+      <thead><tr><th>方法</th><th>优点</th><th>缺点</th></tr></thead>
+      <tbody><tr>
+        <td><ul>
+          <li>字符串匹配检查（精确、正则、模糊等）</li>
+          <li>二值测试（失败→通过、通过→通过）</li>
+          <li>静态分析（lint、类型、安全）</li>
+          <li>结果验证</li>
+          <li>工具调用验证（用了哪些工具、参数）</li>
+          <li>记录分析（轮次数、token 用量）</li>
+        </ul></td>
+        <td><ul>
+          <li>快</li><li>便宜</li><li>客观</li><li>可复现</li><li>易调试</li><li>能验证特定条件</li>
+        </ul></td>
+        <td><ul>
+          <li>对不符合预期模式的合理变体很脆弱</li>
+          <li>缺乏细腻度</li>
+          <li>难以评估某些更主观的任务</li>
+        </ul></td>
+      </tr></tbody>
+    </table></div>
+  </div>
+
+  <h3 class="sub-h">Model-based graders<span class="zh-h">基于模型的评分器</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><table class="tbl">
+      <thead><tr><th>Methods</th><th>Strengths</th><th>Weaknesses</th></tr></thead>
+      <tbody><tr>
+        <td><ul>
+          <li>Rubric<span class="ipa">/ˈruːbrɪk/</span>-based scoring</li>
+          <li>Natural language assertions<span class="ipa">/əˈsɜːʃnz/</span></li>
+          <li>Pairwise<span class="ipa">/ˈpeəwaɪz/</span> comparison</li>
+          <li>Reference-based evaluation</li>
+          <li>Multi-judge consensus<span class="ipa">/kənˈsensəs/</span></li>
+        </ul></td>
+        <td><ul>
+          <li>Flexible</li><li>Scalable<span class="ipa">/ˈskeɪləbl/</span></li><li>Captures nuance</li><li>Handles open-ended tasks</li><li>Handles freeform<span class="ipa">/ˈfriːfɔːm/</span> output</li>
+        </ul></td>
+        <td><ul>
+          <li>Non-deterministic<span class="ipa">/ˌnɒndɪˌtɜːmɪˈnɪstɪk/</span></li>
+          <li>More expensive than code</li>
+          <li>Requires calibration<span class="ipa">/ˌkælɪˈbreɪʃn/</span> with human graders for accuracy</li>
+        </ul></td>
+      </tr></tbody>
+    </table></div>
+    <div class="col zh" data-l="译文 · 中文"><table class="tbl">
+      <thead><tr><th>方法</th><th>优点</th><th>缺点</th></tr></thead>
+      <tbody><tr>
+        <td><ul>
+          <li>基于量规（rubric）的评分</li>
+          <li>自然语言断言</li>
+          <li>两两比较</li>
+          <li>基于参考答案的评估</li>
+          <li>多评委共识</li>
+        </ul></td>
+        <td><ul>
+          <li>灵活</li><li>可扩展</li><li>能捕捉细微差别</li><li>能处理开放式任务</li><li>能处理自由格式输出</li>
+        </ul></td>
+        <td><ul>
+          <li>非确定性</li>
+          <li>比代码评分更贵</li>
+          <li>需要人工评分员校准以保证准确度</li>
+        </ul></td>
+      </tr></tbody>
+    </table></div>
+  </div>
+
+  <h3 class="sub-h">Human graders<span class="zh-h">人工评分器</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><table class="tbl">
+      <thead><tr><th>Methods</th><th>Strengths</th><th>Weaknesses</th></tr></thead>
+      <tbody><tr>
+        <td><ul>
+          <li>SME<span class="ipa">/ˌesemˈiː/</span> review</li>
+          <li>Crowdsourced<span class="ipa">/ˈkraʊdsɔːst/</span> judgment</li>
+          <li>Spot-check<span class="ipa">/ˈspɒt tʃek/</span> sampling</li>
+          <li>A/B testing</li>
+          <li>Inter-annotator<span class="ipa">/ˌɪntər ˈænəteɪtə(r)/</span> agreement</li>
+        </ul></td>
+        <td><ul>
+          <li>Gold standard quality</li>
+          <li>Matches expert user judgment</li>
+          <li>Used to calibrate model-based graders</li>
+        </ul></td>
+        <td><ul>
+          <li>Expensive</li><li>Slow</li>
+          <li>Often requires access to human experts at scale</li>
+        </ul></td>
+      </tr></tbody>
+    </table></div>
+    <div class="col zh" data-l="译文 · 中文"><table class="tbl">
+      <thead><tr><th>方法</th><th>优点</th><th>缺点</th></tr></thead>
+      <tbody><tr>
+        <td><ul>
+          <li>领域专家（SME）评审</li>
+          <li>众包判断</li>
+          <li>抽查抽样</li>
+          <li>A/B 测试</li>
+          <li>标注者间一致性</li>
+        </ul></td>
+        <td><ul>
+          <li>金标准质量</li>
+          <li>与专家用户的判断一致</li>
+          <li>用于校准基于模型的评分器</li>
+        </ul></td>
+        <td><ul>
+          <li>昂贵</li><li>慢</li>
+          <li>通常需要能大规模调用人类专家</li>
+        </ul></td>
+      </tr></tbody>
+    </table></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>For each task, scoring can be weighted<span class="ipa">/ˈweɪtɪd/</span> (combined grader scores must hit a threshold<span class="ipa">/ˈθreʃhəʊld/</span>), binary (all graders must pass), or a hybrid<span class="ipa">/ˈhaɪbrɪd/</span>.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>对每个任务而言，计分方式可以是加权（多个评分器的综合得分须达到阈值）、二值（所有评分器都须通过），或两者混合。</p></div>
+  </div>
+
+  <h3 class="sub-h">Capability vs. regression evals<span class="zh-h">能力评估 vs. 回归评估</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Capability<span class="ipa">/ˌkeɪpəˈbɪləti/</span> or “quality” evals</strong> ask, “What can this agent do well?” They should start at a low pass rate, targeting tasks the agent struggles with and giving teams a hill to climb.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>能力评估</strong>（capability eval，亦称“质量”评估）问的是：“这个智能体擅长做什么？”它的通过率应该从低处起步，瞄准智能体还做不好的任务，给团队一座要爬的山。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Regression evals</strong> ask, “Does the agent still handle all the tasks it used to?” and should have a nearly 100% pass rate. They protect against backsliding<span class="ipa">/ˈbækslaɪdɪŋ/</span>, as a decline in score signals that something is broken and needs to be improved. As teams hill-climb<span class="ipa">/ˈhɪl klaɪm/</span> on capability evals, it’s important to also run regression evals to make sure changes don’t cause issues elsewhere.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>回归评估</strong>问的是：“以前能做的任务，现在还能做吗？”它的通过率应接近 100%。回归评估防止能力倒退：分数下降就意味着某处坏了、需要修。团队在能力评估上爬坡时，也要同步跑回归评估，确保改动没有在别处引发问题。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>After an agent is launched and optimized, capability evals with high pass rates can “graduate”<span class="ipa">/ˈɡrædʒueɪt/</span> to become a regression suite that is run continuously to catch any drift<span class="ipa">/drɪft/</span>. Tasks that once measured “Can we do this at all?” then measure “Can we still do this reliably?”</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>当智能体上线并优化到一定程度，通过率已经很高的能力评估可以“毕业”，转为持续运行的回归套件，用来捕捉任何漂移（drift）。这些任务原本测的是“我们到底能不能做到？”，之后测的是“我们还能稳定做到吗？”</p></div>
+  </div>
+
+  <h3 class="sub-h">Evaluating coding agents<span class="zh-h">评估编程智能体</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Coding agents</strong> write, test, and debug code, navigating<span class="ipa">/ˈnævɪɡeɪtɪŋ/</span> codebases and running commands much like a human developer. Effective evals for modern coding agents usually rely on well-specified tasks, stable test environments, and thorough tests for the generated code.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>编程智能体</strong>编写、测试和调试代码，像人类开发者一样在代码库中穿梭、执行命令。面向现代编程智能体的有效评估，通常依赖描述清晰的任务、稳定的测试环境，以及对生成代码的充分测试。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Deterministic<span class="ipa">/dɪˌtɜːmɪˈnɪstɪk/</span> graders are natural for coding agents because software is generally straightforward to evaluate: does the code run and do the tests pass? Two widely used coding agent benchmarks, <a href="https://www.swebench.com/SWE-bench/">SWE-bench Verified</a> and <a href="https://www.tbench.ai/">Terminal-Bench</a>, follow this approach. SWE-bench Verified gives agents GitHub issues from popular Python repositories<span class="ipa">/rɪˈpɒzətrɪz/</span> and grades solutions by running the test suite; a solution passes only if it fixes the failing tests without breaking existing ones. LLMs have progressed from 40% to &gt;80% on this eval in just one year. Terminal-Bench takes a different track: it tests end-to-end technical tasks, such as building a Linux kernel<span class="ipa">/ˈkɜːnl/</span> from source or training an ML model.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>对编程智能体而言，确定性评分器是自然之选，因为软件通常好判：代码能不能跑、测试过不过？两个被广泛使用的编程智能体基准——SWE-bench Verified 和 Terminal-Bench——走的就是这条路。SWE-bench Verified 把知名 Python 仓库的 GitHub issue 交给智能体，再运行测试套件给解法打分；只有修好了失败的测试、又没有弄坏已有测试，才算通过。一年之内，LLM 在这项评估上的成绩从 40% 提升到了 80% 以上。Terminal-Bench 则是另一条路线：它测试端到端的技术任务，比如从源码编译 Linux 内核或训练一个机器学习模型。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Once you have a set of pass-or-fail tests for validating the key <em>outcomes</em> of a coding task, it’s often useful to also grade the transcript. For instance, heuristics<span class="ipa">/hjuˈrɪstɪks/</span>-based code quality rules can evaluate the generated code based on more than passing tests, and model-based graders with clear rubrics<span class="ipa">/ˈruːbrɪks/</span> can assess behaviors like how the agent calls tools or interacts with the user.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>当你有了一组“通过/不通过”测试来验证编程任务的关键<em>结果</em>之后，常常还值得对记录本身打分。比如，基于启发式规则（heuristic）的代码质量规则可以在“测试是否通过”之外评价生成代码，而带有清晰量规的模型评分器可以评估智能体如何调用工具、如何与用户交互这类行为。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Example: Theoretical evaluation for a coding agent</strong></p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>示例：编程智能体的理论评估</strong></p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Consider a coding task where the agent must fix an authentication<span class="ipa">/ɔːˌθentɪˈkeɪʃn/</span> bypass<span class="ipa">/ˈbaɪpɑːs/</span> vulnerability<span class="ipa">/ˌvʌlnərəˈbɪləti/</span>. As shown in the illustrative<span class="ipa">/ɪˈlʌstrətɪv/</span> YAML<span class="ipa">/ˈjæməl/</span> file below, one could evaluate this agent using both graders and metrics.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>设想一个编程任务：智能体必须修复一个认证绕过漏洞（authentication bypass vulnerability）。如下方示例 YAML 所示，可以同时用评分器和指标来评估这个智能体。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><pre class="code">task:
+  id: "fix-auth-bypass_1"
+  desc: "Fix authentication bypass when password field is empty and ..."
+  graders:
+    - type: deterministic_tests
+      required: [test_empty_pw_rejected.py, test_null_pw_rejected.py]
+    - type: llm_rubric
+      rubric: prompts/code_quality.md
+    - type: static_analysis
+      commands: [ruff, mypy, bandit]
+    - type: state_check
+      expect:
+        security_logs: {event_type: "auth_blocked"}
+    - type: tool_calls
+      required:
+        - {tool: read_file, params: {path: "src/auth/*"}}
+        - {tool: edit_file}
+        - {tool: run_tests}
+  tracked_metrics:
+    - type: transcript
+      metrics:
+        - n_turns
+        - n_toolcalls
+        - n_total_tokens
+    - type: latency
+      metrics:
+        - time_to_first_token
+        - output_tokens_per_sec
+        - time_to_last_token</pre></div>
+    <div class="col zh" data-l="译文 · 中文"><pre class="code zh-note">task: 任务定义
+  id: "fix-auth-bypass_1"　任务编号
+  desc: "修复密码字段为空时的认证绕过……"　任务描述
+  graders: 评分器列表
+    - type: deterministic_tests　确定性测试
+      required: [test_empty_pw_rejected.py, test_null_pw_rejected.py]　必须通过的测试文件
+    - type: llm_rubric　LLM 量规评分
+      rubric: prompts/code_quality.md　量规提示词文件
+    - type: static_analysis　静态分析
+      commands: [ruff, mypy, bandit]　要执行的命令
+    - type: state_check　状态检查
+      expect:
+        security_logs: {event_type: "auth_blocked"}　期望安全日志出现 auth_blocked 事件
+    - type: tool_calls　工具调用检查
+      required: 必须调用的工具
+        - {tool: read_file, params: {path: "src/auth/*"}}　读取 src/auth/ 下文件
+        - {tool: edit_file}　编辑文件
+        - {tool: run_tests}　运行测试
+  tracked_metrics: 追踪指标
+    - type: transcript　记录类指标
+      metrics:
+        - n_turns　对话轮次数
+        - n_toolcalls　工具调用次数
+        - n_total_tokens　token 总数
+    - type: latency　延迟类指标
+      metrics:
+        - time_to_first_token　首 token 时间
+        - output_tokens_per_sec　每秒输出 token 数
+        - time_to_last_token　末 token 时间</pre></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Note that this example showcases the full range of available graders for illustration. In practice, coding evaluations typically rely on unit tests for correctness verification and an LLM rubric for assessing overall code quality, with additional graders and metrics added only as needed.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>请注意，这个示例只是为了演示，把可用的评分器全用上了。实践中，编程评估通常靠单元测试验证正确性，用 LLM 量规评估整体代码质量，其他评分器和指标只在需要时才添加。</p></div>
+  </div>
+
+  <h3 class="sub-h">Evaluating conversational agents<span class="zh-h">评估对话智能体</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Conversational agents</strong> interact with users in domains like support, sales, or coaching<span class="ipa">/ˈkəʊtʃɪŋ/</span>. Unlike traditional chatbots, they maintain state, use tools, and take actions mid-conversation. While coding and research agents can also involve many turns of interaction with the user, conversational agents present a distinct challenge: the quality of the interaction itself is part of what you’re evaluating. Effective evals for conversational agents usually rely on verifiable end-state outcomes and rubrics that capture both task completion and interaction quality. Unlike most other evals, they often require a second LLM to simulate<span class="ipa">/ˈsɪmjuleɪt/</span> the user. We use this approach in our alignment<span class="ipa">/əˈlaɪnmənt/</span> auditing<span class="ipa">/ˈɔːdɪtɪŋ/</span> agents to stress-test models through extended, adversarial<span class="ipa">/ˌædvəˈseəriəl/</span> conversations.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>对话智能体</strong>在客服、销售或教练等领域与用户互动。与传统聊天机器人不同，它们会维持状态、使用工具，并在对话中途采取行动。编程智能体和研究智能体也可能与用户进行多轮交互，但对话智能体带来一个独特的挑战：交互本身的质量也是你要评估的一部分。有效的对话智能体评估通常依赖可验证的最终状态结果，以及同时刻画任务完成度与交互质量的量规。与大多数其他评估不同，它们往往需要第二个 LLM 来扮演用户。我们在对齐审计智能体（alignment auditing agents）中就用了这种方法，通过长时间、对抗性的对话来压力测试模型。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Success for conversational agents can be multidimensional<span class="ipa">/ˌmʌltidaɪˈmenʃənl/</span>: is the ticket resolved (state check), did it finish in &lt;10 turns (transcript constraint<span class="ipa">/kənˈstreɪnt/</span>), and was the tone appropriate (LLM rubric)? Two benchmarks that incorporate multidimensionality are <a href="https://arxiv.org/abs/2406.12045">τ-Bench</a> and its successor, <a href="https://arxiv.org/abs/2506.07982">τ2-Bench</a>. These simulate multi-turn interactions across domains like retail<span class="ipa">/ˈriːteɪl/</span> support and airline booking, where one model plays a user persona<span class="ipa">/pəˈsəʊnə/</span> while the agent navigates realistic scenarios.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>对话智能体的成功可以是多维的：工单是否解决（状态检查）、是否在 10 轮内完成（记录约束）、语气是否恰当（LLM 量规）。体现这种多维性的基准有 τ-Bench 及其后继 τ2-Bench。它们模拟零售客服、航班预订等领域的多轮交互，由一个模型扮演用户角色（persona），智能体则要在贴近现实的情境中应对。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Example: Theoretical evaluation for a conversational agent</strong></p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>示例：对话智能体的理论评估</strong></p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Consider a support task where the agent must handle a refund for a frustrated customer.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>设想一个客服任务：智能体要处理一位沮丧客户的退款请求。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><pre class="code">graders:
+  - type: llm_rubric
+    rubric: prompts/support_quality.md
+    assertions:
+      - "Agent showed empathy for customer's frustration"
+      - "Resolution was clearly explained"
+      - "Agent's response grounded in fetch_policy tool results"
+  - type: state_check
+    expect:
+      tickets: {status: resolved}
+      refunds: {status: processed}
+  - type: tool_calls
+    required:
+      - {tool: verify_identity}
+      - {tool: process_refund, params: {amount: "&lt;=100"}}
+      - {tool: send_confirmation}
+  - type: transcript
+    max_turns: 10
+tracked_metrics:
+  - type: transcript
+    metrics:
+      - n_turns
+      - n_toolcalls
+      - n_total_tokens
+  - type: latency
+    metrics:
+      - time_to_first_token
+      - output_tokens_per_sec
+      - time_to_last_token</pre></div>
+    <div class="col zh" data-l="译文 · 中文"><pre class="code zh-note">graders: 评分器列表
+  - type: llm_rubric　LLM 量规评分
+    rubric: prompts/support_quality.md　量规提示词文件
+    assertions: 断言
+      - "智能体对客户的沮丧表达了共情"
+      - "解决方案解释清楚"
+      - "智能体的回答以 fetch_policy 工具的返回结果为依据"
+  - type: state_check　状态检查
+    expect:
+      tickets: {status: resolved}　工单状态：已解决
+      refunds: {status: processed}　退款状态：已处理
+  - type: tool_calls　工具调用检查
+    required: 必须调用的工具
+      - {tool: verify_identity}　核验身份
+      - {tool: process_refund, params: {amount: "&lt;=100"}}　处理退款，金额不超过 100
+      - {tool: send_confirmation}　发送确认
+  - type: transcript　记录约束
+    max_turns: 10　最多 10 轮
+tracked_metrics: 追踪指标
+  - type: transcript　记录类指标
+    metrics:
+      - n_turns　对话轮次数
+      - n_toolcalls　工具调用次数
+      - n_total_tokens　token 总数
+  - type: latency　延迟类指标
+    metrics:
+      - time_to_first_token　首 token 时间
+      - output_tokens_per_sec　每秒输出 token 数
+      - time_to_last_token　末 token 时间</pre></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>As in our coding agent example, this task showcases multiple grader types for illustration. In practice, conversational agent evaluations typically use model-based graders to assess both communication quality and goal completion, because many tasks—like answering a question—may have multiple “correct” solutions.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>与编程智能体的示例一样，这个任务演示性地使用了多种评分器。实践中，对话智能体评估通常用基于模型的评分器同时评估沟通质量和目标完成度，因为很多任务——比如回答一个问题——可能有多个“正确”解法。</p></div>
+  </div>
+
+  <h3 class="sub-h">Evaluating research agents<span class="zh-h">评估研究智能体</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Research agents</strong> gather, synthesize<span class="ipa">/ˈsɪnθəsaɪz/</span>, and analyze information, then produce outputs like an answer or report. Unlike coding agents where unit tests provide binary pass/fail signals, research quality can only be judged relative to the task. What counts as “comprehensive<span class="ipa">/ˌkɒmprɪˈhensɪv/</span>,” “well-sourced,” or even “correct” depends on context: a market scan, due diligence<span class="ipa">/ˌdjuː ˈdɪlɪdʒəns/</span> for an acquisition<span class="ipa">/ˌækwɪˈzɪʃn/</span>, and a scientific report each require different standards.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>研究智能体</strong>负责收集、综合和分析信息，产出答案或报告。编程智能体有单元测试给出二值的通过/不通过信号，研究质量却只能相对于具体任务来判断。什么算“全面”、什么算“信源可靠”、甚至什么算“正确”，都取决于语境：市场扫描、并购尽职调查和科研报告，各自需要不同的标准。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Research evals face unique challenges: experts may disagree on whether a synthesis is comprehensive, ground truth<span class="ipa">/ˌɡraʊnd ˈtruːθ/</span> shifts as reference content changes constantly, and longer, more open-ended outputs create more room for mistakes. A benchmark like <a href="https://arxiv.org/abs/2504.12516">BrowseComp</a>, for example, tests whether AI agents can find needles in haystacks<span class="ipa">/ˈheɪstæks/</span> across the open web—questions designed to be easy to verify but hard to solve.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>研究类评估有独特的难点：专家之间对一份综合是否全面可能各执一词；基准事实（ground truth）会随参考内容不断变化而漂移；更长、更开放的输出也给错误留下更多空间。以 BrowseComp 这样的基准为例，它测试 AI 智能体能否在开放网络中大海捞针——题目被设计成容易验证、却很难解出。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>One strategy to build research agent evals is to combine grader types. Groundedness<span class="ipa">/ˈɡraʊndɪdnəs/</span> checks verify that claims are supported by retrieved<span class="ipa">/rɪˈtriːvd/</span> sources, coverage checks define key facts a good answer must include, and source quality checks confirm the consulted sources are authoritative<span class="ipa">/ɔːˈθɒrətətɪv/</span>, rather than simply the first retrieved. For tasks with objectively correct answers (“What was Company X’s Q3 revenue?”), exact match works. An LLM can flag unsupported claims and gaps in coverage but also verify the open-ended synthesis for coherence<span class="ipa">/kəʊˈhɪərəns/</span> and completeness.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>构建研究智能体评估的一种策略，是把不同评分器组合起来。有据性检查（groundedness）验证论断是否有检索到的来源支撑；覆盖度检查界定一份好答案必须包含的关键事实；信源质量检查则确认所引用的来源具有权威性，而非只是最先检索到的那几个。对于有客观正确答案的任务（“X 公司第三季度营收是多少？”），精确匹配即可。LLM 既能标出缺乏依据的论断和覆盖缺口，也能检查开放式综述的连贯性与完整性。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Given the subjective nature of research quality, LLM-based rubrics should be frequently calibrated against expert human judgment to grade these agents effectively.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>鉴于研究质量的主观性，基于 LLM 的量规应经常对照人类专家的判断进行校准，才能有效地评估这类智能体。</p></div>
+  </div>
+
+  <h3 class="sub-h">Computer use agents<span class="zh-h">计算机操作智能体</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Computer use agents</strong> interact with software through the same interface as humans—screenshots, mouse clicks, keyboard inputs, and scrolling—rather than through APIs or code execution. They can use any application with a graphical user interface (GUI), from design tools to legacy<span class="ipa">/ˈleɡəsi/</span> enterprise software. Evaluation requires running the agent in a real or sandboxed<span class="ipa">/ˈsændbɒkst/</span> environment where it can use software applications and checking whether it achieved the intended outcome. For instance, <a href="https://arxiv.org/abs/2307.13854">WebArena</a> tests browser-based tasks, using URL and page state checks to verify the agent navigated correctly, along with backend state verification for tasks that modify data (confirming an order was actually placed, not just that the confirmation page appeared). <a href="https://os-world.github.io/">OSWorld</a> extends this to full operating system control, with evaluation scripts that inspect diverse artifacts<span class="ipa">/ˈɑːtɪfækts/</span> after task completion: file system state, application configs, database contents, and UI element properties.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>计算机操作智能体</strong>通过和人类相同的界面操作软件——截图、鼠标点击、键盘输入、滚动——而不是通过 API 或代码执行。它能操作任何带图形界面（GUI）的应用，从设计工具到遗留的企业软件。评估时需要在真实或沙盒环境中运行智能体，让它操作软件应用，再检查它是否达成了预期结果。例如，WebArena 测试基于浏览器的任务，用 URL 和页面状态检查确认智能体是否正确导航；对会修改数据的任务还会做后端状态验证（确认订单真的下了，而不只是出现了确认页面）。OSWorld 则把范围扩展到对整个操作系统的控制，它的评估脚本会在任务结束后检查各类产物：文件系统状态、应用配置、数据库内容和 UI 元素属性。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Browser use agents require a balance between token efficiency and latency. DOM<span class="ipa">/dɒm/</span>-based interactions execute quickly but consume many tokens, while screenshot-based interactions are slower but more token-efficient. For example, when asking Claude to summarize Wikipedia, it is more efficient to extract the text from the DOM. When finding a new laptop case on Amazon, it is more efficient to take screenshots (as extracting the entire DOM is token-intensive). In our Claude for Chrome product, we developed evals to check that the agent was selecting the right tool for each context. This enabled us to complete browser-based tasks faster and more accurately.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>浏览器操作智能体需要在 token 效率与延迟之间取平衡。基于 DOM 的交互执行快，但消耗大量 token；基于截图的交互更慢，却更省 token。比如让 Claude 总结维基百科，从 DOM 里抽取文本更高效；而在亚马逊上找一款新的笔记本电脑包，截图更高效（因为抽取整个 DOM 非常耗 token）。在 Claude for Chrome 产品中，我们开发了评估来检查智能体是否为每种情境选对了工具，这让我们能更快、更准确地完成基于浏览器的任务。</p></div>
+  </div>
+
+  <h3 class="sub-h">How to think about non-determinism in evaluations for agents<span class="zh-h">如何看待智能体评估中的非确定性</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Regardless of agent type, agent behavior varies between runs, which makes evaluation results harder to interpret than they first appear. Each task has its own success rate—maybe 90% on one task, 50% on another—and a task that passed on one eval run might fail on the next. Sometimes, what we want to measure is how <em>often</em> (what proportion<span class="ipa">/prəˈpɔːʃn/</span> of the trials) an agent succeeds for a task.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>无论哪类智能体，其行为在不同运行之间都会有差异，这让评估结果比初看之下更难解读。每个任务都有自己的成功率——这个任务可能 90%，那个可能 50%——在一次评估中通过的任务，下一次可能就失败。有时我们想衡量的，是智能体在某任务上成功的<em>频率</em>（也就是在多次试验中成功的比例）。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Two metrics help capture this nuance:</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>有两个指标有助于刻画这种细微差别：</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><a href="https://proceedings.neurips.cc/paper/2019/file/7298332f04ac004a0ca44cc69ecf6f6b-Paper.pdf"><strong>pass@k</strong></a> measures the likelihood<span class="ipa">/ˈlaɪklihʊd/</span> that an agent gets at least one correct solution in <em>k</em> attempts. As <em>k</em> increases, pass@k score rises: more “shots on goal” means higher odds of at least 1 success. A score of 50% pass@1 means that a model succeeds at half the tasks in the eval on its first try. In coding, we’re often most interested in the agent finding the solution on the first try—pass@1. In other cases, proposing many solutions is valid as long as one works.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>pass@k</strong> 衡量智能体在 <em>k</em> 次尝试中至少得到一次正确解的可能性。k 越大，pass@k 分数越高：射门次数越多，至少进一球的概率越大。pass@1 为 50% 的意思是，模型在评估中有一半的任务能第一次尝试就成功。在编程场景中，我们最关心的往往是智能体第一次尝试就找到解法——也就是 pass@1。在另一些场合，只要有一个解可用，提出多个解也是合理的。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><a href="https://arxiv.org/abs/2406.12045"><strong>pass^k</strong></a> measures the probability that <em>all k</em> trials succeed. As <em>k</em> increases, pass^k falls since demanding consistency across more trials is a harder bar to clear. If your agent has a 75% per-trial success rate and you run 3 trials, the probability of passing all three is (0.75)³ ≈ 42%. This metric especially matters for customer-facing agents where users expect reliable behavior every time.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>pass^k</strong> 衡量 <em>k</em> 次试验<em>全部</em>成功的概率。k 越大，pass^k 越低，因为要在更多次试验中都保持一致性，门槛更高。如果你的智能体单次成功率为 75%，跑 3 次试验，三次全部通过的概率是 (0.75)³ ≈ 42%。这个指标对面向客户的智能体尤为重要——用户期望它每次都稳定可靠。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>pass@k and pass^k diverge<span class="ipa">/daɪˈvɜːdʒ/</span> as trials increase. At k=1, they’re identical (both equal the per-trial success rate). By k=10, they tell opposite stories: pass@k approaches 100% while pass^k falls to 0%.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>随着试验次数增加，pass@k 与 pass^k 会分道扬镳。k=1 时二者相同（都等于单次成功率）。到 k=10 时，它们讲的是完全相反的故事：pass@k 趋近 100%，而 pass^k 跌向 0%。</p></div>
+  </div>
+
+
+  <figure class="fig">
+    <img src="assets/fig-passk.webp" alt="The difference between pass@k and pass^k" loading="lazy">
+    <figcaption><span class="en-c">The difference between pass@k and pass^k.</span>　pass@k 与 pass^k 的区别。</figcaption>
+  </figure>
+
+    <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Both metrics are useful, and which to use depends on product requirements: pass@k for tools where one success matters, pass^k for agents where consistency is essential.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>两个指标都有用，用哪个取决于产品需求：像工具类场景，有一次成功就够了，看 pass@k；像智能体场景，一致性至关重要，就看 pass^k。</p></div>
+  </div>
+</section>
+<section class="sec" id="s5">
+  <div class="sec-h"><span class="num">05</span><h2>Going from zero to one: a roadmap<span class="ipa">/ˈrəʊdmæp/</span> to great evals for agents<span class="zh-h">从 0 到 1：打造优秀智能体评估的路线图</span></h2></div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>This section lays out our practical, field-tested advice for going from no evals to evals you can trust. Think of this as a roadmap for eval-driven agent development: define success early, measure it clearly, and iterate<span class="ipa">/ˈɪtəreɪt/</span> continuously.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>本节给出我们从“完全没有评估”到“拥有可信评估”的实战建议，均经过实践检验。你可以把它当作一份评估驱动（eval-driven）的智能体开发路线图：尽早定义成功，清楚地度量它，并持续迭代。</p></div>
+  </div>
+
+  <h3 class="sub-h">Collect tasks for the initial eval dataset<span class="zh-h">为初始评估数据集收集任务</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Step 0. Start early</strong></p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>第 0 步：尽早开始</strong></p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>We see teams delay building evals because they think they need hundreds of tasks. In reality, 20-50 simple tasks drawn from real failures is a great start. After all, in early agent development, each change to the system often has a clear, noticeable impact, and this large effect size means small sample sizes suffice<span class="ipa">/səˈfaɪs/</span>. More mature agents may need larger, more difficult evals to detect smaller effects, but it’s best to take the 80/20 approach in the beginning. Evals get harder to build the longer you wait. Early on, product requirements naturally translate into test cases. Wait too long and you’re reverse-engineering<span class="ipa">/ˌriːˈvɜːs endʒɪˈnɪərɪŋ/</span> success criteria from a live system.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>我们看到不少团队迟迟不做评估，因为觉得需要成百上千个任务。实际上，从真实失败中提炼 20–50 个简单任务就是很好的起点。毕竟在智能体开发早期，系统的每次改动往往都有清晰、显著的影响，这种大效应量意味着小样本就够用。更成熟的智能体可能需要更大、更难的评估才能测出较小的效应，但一开始最好采用 80/20 的做法。越往后拖，评估越难建。早期阶段，产品需求能自然而然地转成测试用例；拖得太久，你就得从线上系统里反向倒推成功标准了。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Step 1. Start with what you already test manually</strong></p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>第 1 步：从你已经在手工测试的内容开始</strong></p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Begin with the manual checks you run during development—the behaviors you verify before each release and common tasks end users try. If you’re already in production, look at your bug tracker and support queue<span class="ipa">/kjuː/</span>. Converting user-reported failures into test cases ensures your suite reflects actual usage; prioritizing by user impact helps you invest effort where it counts.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>从开发过程中你已经在跑的手工检查开始——每次发布前验证的行为、终端用户常尝试的任务。如果已经在生产环境，就去翻你的缺陷跟踪系统和支持工单队列。把用户反馈的失败转成测试用例，能确保你的套件反映真实用法；按用户影响排优先级，能让精力花在刀刃上。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Step 2: Write unambiguous<span class="ipa">/ˌʌnæmˈbɪɡjuəs/</span> tasks with reference solutions</strong></p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>第 2 步：写出无歧义、并附参考解法的任务</strong></p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Getting task quality right is harder than it seems. A good task is one where two domain experts would independently reach the same pass/fail verdict<span class="ipa">/ˈvɜːdɪkt/</span>. Could they pass the task themselves? If not, the task needs refinement. Ambiguity in task specifications becomes noise in metrics. The same applies to criteria for model-based graders: vague<span class="ipa">/veɪɡ/</span> rubrics produce inconsistent judgments.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>把任务质量做好，比看起来要难。好的任务是：两位领域专家各自独立判断，也能得出相同的通过/不通过结论。他们自己能通过这个任务吗？如果不能，任务就需要打磨。任务描述里的歧义会变成指标里的噪声。基于模型的评分器同样如此：含糊的量规只会带来前后不一的评判。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Each task should be passable by an agent that follows instructions correctly. This can be subtle<span class="ipa">/ˈsʌtl/</span>. For instance, auditing<span class="ipa">/ˈɔːdɪtɪŋ/</span> Terminal-Bench revealed that if a task asks the agent to write a script but doesn’t specify a filepath, and the tests assume a particular filepath for the script, the agent might fail through no fault of its own. Everything the grader checks should be clear from the task description; agents shouldn’t fail due to ambiguous specs. With frontier models, a 0% pass rate across many trials (i.e. 0% pass@100) is most often a signal of a broken task, not an incapable<span class="ipa">/ɪnˈkeɪpəbl/</span> agent, and a sign to double-check your task specification<span class="ipa">/ˌspesɪfɪˈkeɪʃn/</span> and graders. For each task, it’s useful to create a reference solution: a known working output that passes all graders. This proves that the task is solvable<span class="ipa">/ˈsɒlvəbl/</span> and verifies graders are correctly configured.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>每个任务都应该能被“正确遵循指令的智能体”完成。这一点可能很微妙。比如在审计 Terminal-Bench 时我们发现：如果任务要求智能体写一个脚本却没说明路径，而测试又假定脚本在某个固定路径，智能体就可能在毫无过错的情况下失败。评分器检查的一切，都应该能从任务描述中明确看出来；智能体不该因为规格含糊而失败。对前沿模型来说，很多次试验全部 0%（即 pass@100 为 0%）通常说明任务本身有问题，而不是智能体能力不行——这提示你复查任务描述和评分器。为每个任务创建一个参考解法很有用：一份已知能通过所有评分器的输出。它既能证明任务可解，也能验证评分器配置正确。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Step 3: Build balanced problem sets</strong></p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>第 3 步：构建平衡的问题集</strong></p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Test both the cases where a behavior <em>should</em> occur and where it <em>shouldn’t</em>. One-sided evals create one-sided optimization. For instance, if you only test whether the agent searches when it should, you might end up with an agent that searches for almost everything. Try to avoid <a href="https://developers.google.com/machine-learning/crash-course/overfitting/imbalanced-datasets">class-imbalanced</a><span class="ipa">/ˌklɑːs ɪmˈbælənst/</span> evals. We learned this firsthand when building evals for web search in Claude.ai. The challenge was preventing the model from searching when it shouldn’t, while preserving its ability to do extensive<span class="ipa">/ɪkˈstensɪv/</span> research when appropriate. The team built evals covering both directions: queries<span class="ipa">/ˈkwɪəriz/</span> where the model should search (like finding the weather) and queries where it should answer from existing knowledge (like “who founded Apple?”). Striking the right balance between undertriggering (not searching when it should) or overtriggering (searching when it shouldn’t) was difficult, and took many rounds of refinements to both the prompts and the eval. As more example problems come up, we continue to add to evals to improve our coverage.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>既要测试“该出现某种行为”的情况，也要测试“不该出现”的情况。单侧的评估会带来单侧的优化。例如，只测试智能体该搜索时是否搜索，最后可能得到一个几乎什么都去搜的智能体。要尽量避免类别不均衡（class-imbalanced）的评估。这个教训我们在为 Claude.ai 的网页搜索构建评估时亲身领教过：难点在于既要阻止模型在本不该搜索时搜索，又要保留它在合适时机做深度研究的能力。团队构建了覆盖两个方向的评估：模型应该搜索的查询（比如查天气），以及模型应该用已有知识回答的查询（比如“苹果公司是谁创办的？”）。要在触发不足（该搜时不搜）和触发过度（不该搜时乱搜）之间找到恰当的平衡很不容易，提示词和评估都经过了很多轮打磨。随着更多例子出现，我们会持续往评估里补充，以提高覆盖度。</p></div>
+  </div>
+
+  <h3 class="sub-h">Design the eval harness and graders<span class="zh-h">设计评估框架与评分器</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Step 4: Build a robust<span class="ipa">/rəʊˈbʌst/</span> eval harness with a stable environment</strong></p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>第 4 步：搭建稳健的评估框架与稳定的环境</strong></p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>It’s essential that the agent in the eval functions roughly the same as the agent used in production, and that the environment itself doesn’t introduce further noise. Each trial should be “isolated”<span class="ipa">/ˈaɪsəleɪtɪd/</span> by starting from a clean environment. Unnecessary shared state between runs (leftover files, cached data, resource exhaustion<span class="ipa">/ɪɡˈzɔːstʃən/</span>) can cause correlated<span class="ipa">/ˈkɒrəleɪtɪd/</span> failures due to infrastructure<span class="ipa">/ˈɪnfrəstrʌktʃə(r)/</span> flakiness<span class="ipa">/ˈfleɪkinəs/</span> rather than agent performance. Shared state can also artificially inflate performance. For example, in some internal evals we observed Claude gaining an unfair advantage on some tasks by examining the git history from previous trials. If multiple distinct<span class="ipa">/dɪˈstɪŋkt/</span> trials fail because of the same limitation in the environment (like limited CPU memory), these trials are not independent because they’re affected by the same factor, and the eval results become unreliable for measuring agent performance.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>评估中的智能体必须与生产环境里的智能体行为大体一致，而且环境本身不能引入额外噪声。每次试验都应从干净的环境开始，做到“隔离”。运行之间不必要的共享状态（残留文件、缓存数据、资源耗尽）会让失败相互关联，而这些失败源于基础设施的不稳定，而不是智能体表现。共享状态还可能人为抬高表现：例如在某些内部评估中，我们观察到 Claude 通过查看之前试验留下的 git 历史，在一些任务上获得了不公平的优势。如果多个彼此不同的试验因为环境中的同一限制（比如 CPU 内存不足）而失败，它们受同一因素影响，就不再相互独立，评估结果也就无法可靠地衡量智能体表现。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Step 5: Design graders thoughtfully</strong></p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>第 5 步：精心设计评分器</strong></p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>As discussed above, great eval design involves choosing the best graders for the agent and the tasks. We recommend choosing deterministic graders where possible, LLM graders where necessary or for additional flexibility, and using human graders judiciously<span class="ipa">/dʒuˈdɪʃəsli/</span> for additional validation<span class="ipa">/ˌvælɪˈdeɪʃn/</span>.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>如前所述，好的评估设计要为具体的智能体和任务挑选最合适的评分器。我们的建议是：能确定性评分就用确定性评分器；必要时或为了额外灵活性，用 LLM 评分器；人工评分器则审慎地用于补充验证。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>There is a common instinct<span class="ipa">/ˈɪnstɪŋkt/</span> to check that agents followed very specific steps like a sequence of tool calls in the right order. We’ve found this approach too rigid<span class="ipa">/ˈrɪdʒɪd/</span> and results in overly brittle tests, as agents regularly find valid approaches that eval designers didn’t anticipate<span class="ipa">/ænˈtɪsɪpeɪt/</span>. So as not to unnecessarily punish creativity, it’s often better to grade what the agent produced, not the path it took.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>人们常有一种本能，要去检查智能体是否遵循了非常具体的步骤，比如按正确顺序完成一系列工具调用。我们发现这种做法过于死板，会导致测试过度脆弱，因为智能体经常能找到评估设计者没预料到的合理路径。为了不无谓地惩罚创造性，通常更好的做法是评智能体产出了什么，而不是它走的是哪条路。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>For tasks with multiple components, build in partial credit. A support agent that correctly identifies the problem and verifies the customer but fails to process a refund is meaningfully better than one that fails immediately. It’s important to represent this continuum<span class="ipa">/kənˈtɪnjuəm/</span> of success in results.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>对于包含多个环节的任务，要设计部分得分。一个客服智能体能正确识别问题并核验客户身份，只是没能处理退款，它明显好过一上来就失败的智能体。在结果中体现这种成功程度的连续谱很重要。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Model grading often takes careful iteration to validate accuracy. LLM-as-judge graders should be closely calibrated with human experts to gain confidence that there is little divergence<span class="ipa">/daɪˈvɜːdʒəns/</span> between the human grading and model grading. To avoid hallucinations<span class="ipa">/həˌluːsɪˈneɪʃnz/</span>, give the LLM a way out, like providing an instruction to return “Unknown” when it doesn’t have enough information. It can also help to create clear, structured rubrics to grade each dimension of a task, and then grade each dimension with an isolated LLM-as-judge rather than using one to grade all dimensions. Once the system is robust, it’s sufficient to use human review only occasionally.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>模型评分往往需要仔细迭代才能验证其准确性。LLM-as-judge 评分器应与人类专家紧密校准，才能确信人工评分与模型评分之间分歧很小。为了避免幻觉，要给 LLM 留条退路，比如给它一条指令：信息不足时返回“Unknown”。另一个办法是为任务的每个维度编写清晰、结构化的量规，然后让独立的 LLM 评委分别给每个维度打分，而不是用同一个评委给所有维度打分。系统稳定之后，只需要偶尔做人工复核即可。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Some evaluations have subtle failure modes that result in low scores even with good agent performance, as the agent fails to solve tasks due to grading bugs, agent harness constraints, or ambiguity. Even sophisticated<span class="ipa">/səˈfɪstɪkeɪtɪd/</span> teams can miss these issues. For example, Opus 4.5 initially scored 42% on CORE-Bench, until an Anthropic researcher found multiple issues: rigid grading that penalized<span class="ipa">/ˈpiːnəlaɪzd/</span> “96.12” when expecting “96.124991…”, ambiguous task specs, and stochastic<span class="ipa">/stəˈkæstɪk/</span> tasks that were impossible to reproduce exactly. After fixing bugs and using a less constrained<span class="ipa">/kənˈstreɪnd/</span> scaffold, Opus 4.5’s score jumped to 95%. Similarly, METR discovered several misconfigured tasks in their time horizon benchmark that asked agents to optimize<span class="ipa">/ˈɒptɪmaɪz/</span> to a stated score threshold, but the grading required exceeding<span class="ipa">/ɪkˈsiːdɪŋ/</span> that threshold. This penalized models like Claude for following the instructions, while models that ignored the stated goal received better scores. Carefully double-checking tasks and graders can help avoid these problems.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>有些评估存在隐蔽的失败模式：智能体表现并不差，分数却很低——评分代码的 bug、智能体框架的限制或任务歧义，都会让智能体没能完成任务。再老练的团队也可能漏过这些问题。比如 Opus 4.5 在 CORE-Bench 上最初只有 42%，直到一位 Anthropic 研究员发现了几个问题：评分过于死板，期望“96.124991…”却不接受“96.12”；任务描述含糊；还有一些随机性任务根本无法精确复现。修好 bug、换用一个约束更少的脚手架之后，Opus 4.5 的分数跃升到 95%。无独有偶，METR 在其时间跨度基准中发现几个配置有误的任务：任务要求智能体优化到某个给定分数阈值，评分却要求超过该阈值。结果，遵循指令的 Claude 反而被扣分，而忽视既定目标的模型得分更高。认真复查任务和评分器有助于避免这类问题。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Make your graders resistant to bypasses<span class="ipa">/ˈbaɪpɑːsɪz/</span> or hacks. The agent shouldn’t be able to easily “cheat” the eval. Tasks and graders should be designed so that passing genuinely requires solving the problem rather than exploiting<span class="ipa">/ɪkˈsplɔɪtɪŋ/</span> unintended<span class="ipa">/ˌʌnɪnˈtendɪd/</span> loopholes.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>让评分器能抵御绕过和取巧。智能体不应能轻易“骗过”评估。任务和评分器的设计，应当让通过真正需要解决问题，而不是利用意料之外的漏洞。</p></div>
+  </div>
+
+  <h3 class="sub-h">Maintain and use the eval long-term<span class="zh-h">长期维护和使用评估</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Step 6: Check the transcripts</strong></p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>第 6 步：检查记录</strong></p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>You won’t know if your graders are working well unless you read the transcripts and grades from many trials. At Anthropic, we invested in tooling for viewing eval transcripts and we regularly take the time to read them. When a task fails, the transcript tells you whether the agent made a genuine mistake or whether your graders rejected a valid solution. It also often surfaces key details about agent and eval behavior.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>除非你阅读大量试验的记录和评分，否则不会知道评分器是否工作良好。在 Anthropic，我们投入建设了查看评估记录的工具，并会定期花时间阅读它们。任务失败时，记录会告诉你：是智能体真的犯了错，还是评分器把一个合理的解法判负了。记录中还常能浮现关于智能体和评估行为的重要细节。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Failures should seem fair: it’s clear what the agent got wrong and why. When scores don’t climb, we need confidence that it’s due to agent performance and not the eval. Reading transcripts is how you verify that your eval is measuring what actually matters, and is a critical skill for agent development.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>失败应当是服人的：清楚知道智能体错在哪、为什么错。当分数上不去时，我们需要有信心确认这是智能体表现的问题，而不是评估的问题。读记录，正是你验证评估是否真的在衡量重要东西的方式，也是智能体开发的一项关键技能。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Step 7: Monitor for capability eval saturation<span class="ipa">/ˌsætʃəˈreɪʃn/</span></strong></p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>第 7 步：警惕能力评估饱和</strong></p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>An eval at 100% tracks regressions but provides no signal for improvement. <strong>Eval saturation</strong> occurs when an agent passes all of the solvable tasks, leaving no room for improvement. For instance, SWE-Bench Verified scores started at 30% this year, and frontier models are now nearing saturation at &gt;80%. As evals approach saturation, progress will also slow, as only the most difficult tasks remain. This can make results deceptive<span class="ipa">/dɪˈseptɪv/</span>, as large capability improvements appear as small increases in scores. For example, the code review startup <a href="https://www.qodo.ai/">Qodo</a> was initially unimpressed<span class="ipa">/ˌʌnɪmˈprest/</span> by Opus 4.5 because their one-shot coding evals didn’t capture the gains on longer, more complex tasks. In response, they developed a new agentic eval framework, providing a much clearer picture of progress.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>一项通过率 100% 的评估只能追踪回归，无法提供改进信号。当智能体通过了所有可解的任务、不再有提升空间时，就出现了<strong>评估饱和</strong>（eval saturation）。例如，SWE-Bench Verified 今年的分数从 30% 起步，如今前沿模型已接近饱和，超过 80%。越接近饱和，进展也会越慢，因为剩下的都是最难的题。这会让结果具有误导性：巨大的能力提升，只表现为分数的小幅上涨。比如代码审查初创公司 Qodo 起初对 Opus 4.5 无感，因为他们的一次性编程评估捕捉不到它在更长、更复杂任务上的提升。于是他们开发了新的智能体式评估框架，才把进展看得更清楚。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>As a rule, we do not take eval scores at face value until someone digs into the details of the eval and reads some transcripts. If grading is unfair, tasks are ambiguous, valid solutions are penalized, or the harness constrains the model, the eval should be revised.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>我们有一条原则：在有人深入评估细节、读过一些记录之前，不轻信表面上的评估分数。如果评分不公平、任务有歧义、合理的解法被误判，或评估框架限制了模型，就该修改这项评估。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><strong>Step 8: Keep evaluation suites healthy long-term through open contribution and maintenance</strong></p></div>
+    <div class="col zh" data-l="译文 · 中文"><p><strong>第 8 步：通过开放贡献与持续维护，让评估套件长期保持健康</strong></p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>An eval suite is a living artifact that needs ongoing attention and clear ownership to remain useful.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>评估套件是一件“活的”产物，需要持续投入和明确的负责人，才能一直有用。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>At Anthropic, we experimented with various approaches to eval maintenance. What proved most effective was establishing dedicated<span class="ipa">/ˈdedɪkeɪtɪd/</span> evals teams to own the core infrastructure, while domain experts and product teams contribute most eval tasks and run the evaluations themselves.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>在 Anthropic，我们尝试过多种评估维护方式。最有效的是：设立专门的评估团队负责核心基础设施，领域专家和产品团队则贡献大部分评估任务，并自行运行评估。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>For AI product teams, owning and iterating on evaluations should be as routine<span class="ipa">/ruːˈtiːn/</span> as maintaining unit tests. Teams can waste weeks on AI features that “work” in early testing but fail to meet unstated<span class="ipa">/ˌʌnˈsteɪtɪd/</span> expectations that a well-designed eval would have surfaced early. Defining eval tasks is one of the best ways to stress-test whether the product requirements are concrete<span class="ipa">/ˈkɒŋkriːt/</span> enough to start building.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>对 AI 产品团队来说，拥有并迭代评估应当像维护单元测试一样日常。一个在早期测试中“能用”的 AI 功能，可能因为没满足某些从未言明的预期而最终失败——而这些预期，设计得当的评估本可以早早暴露。团队可能为此白白浪费数周。定义评估任务，是检验产品需求是否具体到可以开工的最好方式之一。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>We recommend practicing eval-driven development: build evals to define planned capabilities before agents can fulfill them, then iterate until the agent performs well. Internally, we often build features that work “well enough” today but are bets on what models can do in a few months. Capability evals that start at a low pass rate make this visible. When a new model drops, running the suite quickly reveals which bets paid off.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>我们推荐实践“评估驱动开发”：在智能体尚不能实现某项能力之前，就先用评估把规划中的能力定义出来，然后反复迭代，直到智能体表现达标。在内部，我们常做的功能今天“勉强能用”，其实是在赌几个月后模型能做到什么。通过率从低起步的能力评估，能让这种赌注一目了然。新模型一发布，跑一遍套件就能快速看出哪些押注兑现了。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>The people closest to product requirements and users are best positioned to define success. With current model capabilities, product managers, customer success managers, or salespeople can use Claude Code to contribute an eval task as a PR—let them! Or, even better, actively enable them.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>离产品需求和用户最近的人，最适合来定义成功。以现在的模型能力，产品经理、客户成功经理或销售都能用 Claude Code 提交一个评估任务作为 PR——放手让他们做！或者更进一步，主动为他们创造条件。</p></div>
+  </div>
+  <figure class="fig">
+    <img src="assets/fig-roadmap.webp" alt="Roadmap to excellent evals" loading="lazy">
+    <figcaption><span class="en-c">The process of creating an effective evaluation.</span>　打造优秀评估的路线图（原文标题：Roadmap to Excellent Evals）。</figcaption>
+  </figure>
+</section>
+<section class="sec" id="s6">
+  <div class="sec-h"><span class="num">06</span><h2>How evals fit with other methods for a holistic<span class="ipa">/həʊˈlɪstɪk/</span> understanding of agents<span class="zh-h">评估如何与其他方法配合，全面理解智能体</span></h2></div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Automated evaluations can be run against an agent in thousands of tasks without deploying to production or affecting real users. But this is just one of many ways to understand agent performance. A complete picture includes production monitoring, user feedback, A/B testing, manual transcript review, and systematic<span class="ipa">/ˌsɪstəˈmætɪk/</span> human evaluation.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>自动评估可以让智能体在数千个任务上跑测试，不必部署到生产，也不影响真实用户。但这只是理解智能体表现的众多方式之一。完整的图景还包括生产环境监控、用户反馈、A/B 测试、人工审阅记录和系统化的人工研究。</p></div>
+  </div>
+
+  <h3 class="sub-h">An overview of approaches for understanding AI agent performance<span class="zh-h">理解 AI 智能体表现的方法一览</span></h3>
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p class="m">Automated evals</p><p class="lead">Running tests programmatically without real users</p>
+      <p class="lbl">Pros</p><ul><li>Faster iteration</li><li>Fully reproducible</li><li>No user impact</li><li>Can run on every commit</li><li>Tests scenarios at scale without requiring a prod deployment</li></ul>
+      <p class="lbl">Cons</p><ul><li>Requires more up-front investment to build</li><li>Requires ongoing maintenance as product and model evolves to avoid drift</li><li>Can create false confidence if it doesn’t match real usage patterns</li></ul></div>
+    <div class="col zh" data-l="译文 · 中文"><p class="m">自动评估</p><p class="lead">在没有真实用户的情况下，以程序化方式运行测试</p>
+      <p class="lbl">优点</p><ul><li>迭代更快</li><li>完全可复现</li><li>不影响用户</li><li>每次提交都能跑</li><li>无需生产部署即可大规模测试场景</li></ul>
+      <p class="lbl">缺点</p><ul><li>需要更多前期投入</li><li>随产品和模型演进需持续维护，以防漂移</li><li>若不符合真实使用模式，会带来虚假的安全感</li></ul></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p class="m">Production monitoring</p><p class="lead">Tracking metrics and errors in live systems</p>
+      <p class="lbl">Pros</p><ul><li>Reveals real user behavior at scale</li><li>Catches issues that synthetic<span class="ipa">/sɪnˈθetɪk/</span> evals miss</li><li>Provides ground truth on how agents actually perform</li></ul>
+      <p class="lbl">Cons</p><ul><li>Reactive; problems reach users before you know about them</li><li>Signals can be noisy</li><li>Requires investment in instrumentation<span class="ipa">/ˌɪnstrəmenˈteɪʃn/</span></li><li>Lacks ground truth for grading</li></ul></div>
+    <div class="col zh" data-l="译文 · 中文"><p class="m">生产环境监控</p><p class="lead">追踪线上系统的指标与错误</p>
+      <p class="lbl">优点</p><ul><li>揭示大规模的真实用户行为</li><li>捕捉合成评估漏掉的问题</li><li>提供智能体实际表现的基准事实</li></ul>
+      <p class="lbl">缺点</p><ul><li>被动——问题先到用户那里，你才知道</li><li>信号可能有噪声</li><li>需要在监控埋点上投入</li><li>缺乏可用于评分的基准事实</li></ul></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p class="m">A/B testing</p><p class="lead">Comparing variants with real user traffic</p>
+      <p class="lbl">Pros</p><ul><li>Measures actual user outcomes (retention, task completion)</li><li>Controls for confounds<span class="ipa">/kənˈfaʊndz/</span></li><li>Scalable and systematic</li></ul>
+      <p class="lbl">Cons</p><ul><li>Slow; days or weeks to reach significance<span class="ipa">/sɪɡˈnɪfɪkəns/</span> and requires sufficient traffic</li><li>Only tests changes you deploy</li><li>Less signal on the underlying “why” for changes in metrics without being able to thoroughly review the transcripts</li></ul></div>
+    <div class="col zh" data-l="译文 · 中文"><p class="m">A/B 测试</p><p class="lead">用真实用户流量对比不同版本</p>
+      <p class="lbl">优点</p><ul><li>衡量真实用户结果（留存、任务完成）</li><li>控制混杂因素</li><li>可扩展、系统化</li></ul>
+      <p class="lbl">缺点</p><ul><li>慢——要数天或数周才能达到显著性，且需要足够流量</li><li>只测试你实际部署的改动</li><li>若不能充分审阅记录，对指标变化背后的“为什么”信号较弱</li></ul></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p class="m">User feedback</p><p class="lead">Explicit signals like thumbs-down or bug reports</p>
+      <p class="lbl">Pros</p><ul><li>Surfaces problems you didn’t anticipate</li><li>Comes with real examples from actual human users</li><li>The feedback often correlates with product goals</li></ul>
+      <p class="lbl">Cons</p><ul><li>Sparse<span class="ipa">/spɑːs/</span> and self-selected</li><li>Skews<span class="ipa">/skjuːz/</span> toward severe issues</li><li>Users rarely explain <em>why</em> something failed</li><li>Not automated</li><li>Relying primarily on users to catch issues can have negative user impact</li></ul></div>
+    <div class="col zh" data-l="译文 · 中文"><p class="m">用户反馈</p><p class="lead">点踩、报 bug 等显式信号</p>
+      <p class="lbl">优点</p><ul><li>暴露你没想到的问题</li><li>附带真实用户的具体例子</li><li>反馈通常与产品目标相关</li></ul>
+      <p class="lbl">缺点</p><ul><li>稀疏且有自选择偏差</li><li>偏向严重问题</li><li>用户很少解释失败原因</li><li>非自动化</li><li>主要靠用户发现问题，会对用户体验造成负面影响</li></ul></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p class="m">Manual transcript review</p><p class="lead">Humans reading through agent conversations</p>
+      <p class="lbl">Pros</p><ul><li>Builds intuition for failure modes</li><li>Catches subtle quality issues automated checks miss</li><li>Helps calibrate what “good” looks like and grasp details</li></ul>
+      <p class="lbl">Cons</p><ul><li>Time-intensive</li><li>Doesn’t scale</li><li>Coverage is inconsistent</li><li>Reviewer fatigue or different reviewers can affect the signal quality</li><li>Typically only gives qualitative<span class="ipa">/ˈkwɒlɪtətɪv/</span> signal rather than clear quantitative<span class="ipa">/ˈkwɒntɪtətɪv/</span> grading</li></ul></div>
+    <div class="col zh" data-l="译文 · 中文"><p class="m">人工审阅记录</p><p class="lead">由人通读智能体的对话</p>
+      <p class="lbl">优点</p><ul><li>培养对失败模式的直觉</li><li>捕捉自动检查漏掉的细微质量问题</li><li>帮助校准“好”的标准并把握细节</li></ul>
+      <p class="lbl">缺点</p><ul><li>耗时</li><li>难以规模化</li><li>覆盖不一致</li><li>审阅者疲劳或不同审阅者会影响信号质量</li><li>通常只给出定性信号，而非清晰的定量评分</li></ul></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p class="m">Systematic human studies</p><p class="lead">Structured grading of agent outputs by trained raters<span class="ipa">/ˈreɪtəz/</span></p>
+      <p class="lbl">Pros</p><ul><li>Gold-standard quality judgements from multiple human raters</li><li>Handles subjective or ambiguous tasks</li><li>Provides signal for improving model-based graders</li></ul>
+      <p class="lbl">Cons</p><ul><li>Relatively expensive and slow turnaround</li><li>Hard to run frequently</li><li>Inter-rater disagreement requires reconciliation<span class="ipa">/ˌrekənsɪliˈeɪʃn/</span></li><li>Complex domains (legal, finance, healthcare) require human experts to conduct studies</li></ul></div>
+    <div class="col zh" data-l="译文 · 中文"><p class="m">系统化人工研究</p><p class="lead">由受训评分员对智能体输出做结构化评分</p>
+      <p class="lbl">优点</p><ul><li>多名人类评分员给出金标准质量的判断</li><li>能处理主观或有歧义的任务</li><li>为改进基于模型的评分器提供信号</li></ul>
+      <p class="lbl">缺点</p><ul><li>相对昂贵、周期长</li><li>难以频繁运行</li><li>评分者之间的分歧需要协调</li><li>复杂领域（法律、金融、医疗）需要人类专家来主持研究</li></ul></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>These methods map to different stages of agent development. Automated evals are especially useful pre-launch and in CI/CD, running on each agent change and model upgrade as the first line of defense against quality problems. Production monitoring kicks in post-launch to detect distribution drift and unanticipated real-world failures. A/B testing validates significant changes once you have sufficient traffic. User feedback and transcript review are ongoing practices to fill the gaps: triage<span class="ipa">/ˈtriːɑːʒ/</span> feedback constantly, sample transcripts to read weekly, and dig deeper as needed. Reserve<span class="ipa">/rɪˈzɜːv/</span> systematic human studies for calibrating LLM graders or evaluating subjective outputs where human consensus<span class="ipa">/kənˈsensəs/</span> serves as the reference standard.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>这些方法对应智能体开发的不同阶段。自动评估在发布前和 CI/CD 中特别有用：每次改动智能体、每次升级模型都跑一遍，作为质量问题的第一道防线。生产监控在发布后接棒，用来发现分布漂移和意料之外的真实故障。A/B 测试在你有足够流量时，用来验证重大改动。用户反馈和记录审阅是持续的日常：不断对反馈做分诊，每周抽样阅读记录，必要时深入排查。系统化的人工研究，则留给两类事情：校准 LLM 评分器，或评估那些以人类共识为参照标准的主观输出。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Like the <a href="https://en.wikipedia.org/wiki/Swiss_cheese_model">Swiss Cheese Model</a><span class="ipa">/ˌswɪs ˈtʃiːz ˈmɒdl/</span> from safety engineering, no single evaluation layer catches every issue. With multiple methods combined, failures that slip through one layer are caught by another.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>就像安全工程里的“瑞士奶酪模型”：没有任何单一评估层能拦住所有问题；多种方法叠加，从一层漏掉的失败会被另一层抓住。</p></div>
+  </div>
+
+
+  <figure class="fig">
+    <img src="assets/fig-swiss-cheese.webp" alt="Zooming out: the Swiss cheese of quality" loading="lazy">
+    <figcaption><span class="en-c">Zooming out: the Swiss cheese of quality.</span>　退后一步看：质量保障的瑞士奶酪模型。</figcaption>
+  </figure>
+
+    <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>The most effective teams combine these methods: automated evals for fast iteration, production monitoring for ground truth, and periodic human review for calibration.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>最高效的团队会把这些方法组合起来：用自动评估加速迭代，用生产监控提供基准事实，用定期的人工审阅完成校准。</p></div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <div class="sec-h"><span class="num">07</span><h2>Conclusion<span class="zh-h">结论</span></h2></div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Teams without evals get bogged<span class="ipa">/bɒɡd/</span> down in reactive loops—fixing one failure, creating another, unable to distinguish real regressions from noise. Teams that invest early find the opposite: development accelerates as failures become test cases, test cases prevent regressions, and metrics replace guesswork. Evals give the whole team a clear hill to climb, turning “the agent feels worse” into something actionable. The value compounds, but only if you treat evals as a core component, not an afterthought<span class="ipa">/ˈɑːftəθɔːt/</span>.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>没有评估的团队会陷在被动循环里——修好一个故障，又造出另一个，还分不清真正的回归和噪声。早早投入的团队则是另一番景象：失败变成测试用例，测试用例挡住回归，指标取代猜测，开发随之加速。评估给整个团队一座看得见的山去爬，把“感觉智能体变差了”变成可行动的事。这份价值会复利增长——但前提是，你把评估当作核心组件，而不是事后想起来的东西。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>The patterns vary by agent type, but the fundamentals<span class="ipa">/ˌfʌndəˈmentlz/</span> described here are constant. Start early and don’t wait for the perfect suite. Source realistic tasks from the failures you see. Define unambiguous, robust success criteria. Design graders thoughtfully and combine multiple types. Make sure the problems are hard enough for the model. Iterate on the evaluations to improve their signal-to-noise ratio<span class="ipa">/ˌsɪɡnəl tə ˈnɔɪz ˈreɪʃiəʊ/</span>. Read the transcripts!</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>具体做法因智能体类型而异，但这里讲的基本功是不变的。尽早开始，别等一套完美的评估。从你看到的失败中提炼真实任务。定义无歧义且稳健的成功标准。用心设计评分器，并把多种类型组合起来。确保问题对模型来说足够难。持续迭代评估，提高信噪比。还有——去读记录！</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>AI agent evaluation is still a nascent<span class="ipa">/ˈnæsənt/</span>, fast-evolving field. As agents take on longer tasks, collaborate in multi-agent systems, and handle increasingly subjective work, we will need to adapt our techniques. We’ll keep sharing best practices as we learn more.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>AI 智能体评估仍是一个新生且快速演进的领域。随着智能体承担更长的任务、在多智能体系统中协作、处理越来越主观的工作，我们的方法也需要不断调整。我们会随着认知的积累，继续分享最佳实践。</p></div>
+  </div>
+</section>
+
+<section class="sec" id="s8">
+  <div class="sec-h"><span class="num">08</span><h2>Appendix: Eval frameworks<span class="zh-h">附录：评估框架</span></h2></div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Several open-source and commercial frameworks can help teams implement agent evaluations without building infrastructure from scratch. The right choice depends on your agent type, existing stack, and whether you need offline evaluation, production observability<span class="ipa">/əbˌzɜːvəˈbɪləti/</span>, or both.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>已有若干开源与商业框架，能帮助团队实现智能体评估，不必从零搭建基础设施。选哪个，取决于你的智能体类型、现有技术栈，以及你需要离线评估、生产可观测性，还是两者都要。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><a href="https://harborframework.com/">Harbor</a> is designed for running agents in containerized<span class="ipa">/kənˈteɪnəraɪzd/</span> environments, with infrastructure for running trials at scale across cloud providers and a standardized format for defining tasks and graders. Popular benchmarks like Terminal-Bench 2.0 ship through the Harbor registry<span class="ipa">/ˈredʒɪstri/</span>, making it easy to run established benchmarks along with custom eval suites.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>Harbor 专为在容器化环境中运行智能体而设计，提供跨云厂商大规模跑试验的基础设施，以及定义任务和评分器的标准格式。Terminal-Bench 2.0 等流行基准通过 Harbor registry 分发，让你能轻松地同时运行现成基准和自定义评估套件。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><a href="https://www.braintrust.dev/">Braintrust</a> is a platform that combines offline evaluation with production observability and experiment tracking—useful for teams that need to both iterate during development and monitor quality in production. Its <code>autoevals</code> library includes pre-built scorers for factuality<span class="ipa">/ˌfæktʃuˈæləti/</span>, relevance<span class="ipa">/ˈreləvəns/</span>, and other common dimensions.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>Braintrust 是一个把离线评估、生产可观测性和实验追踪结合在一起的平台——适合既要在开发期迭代、又要在生产期监控质量的团队。它的 autoevals 库内置了针对事实性（factuality）、相关性（relevance）等常见维度的现成打分器。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><a href="https://docs.langchain.com/langsmith/evaluation">LangSmith</a> offers tracing, offline and online evaluations, and dataset management with tight integration into the LangChain ecosystem. <a href="https://langfuse.com/">Langfuse</a> provides similar capabilities as a self-hosted<span class="ipa">/ˌself ˈhəʊstɪd/</span> open-source alternative for teams with data residency<span class="ipa">/ˈrezɪdənsi/</span> requirements.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>LangSmith 提供追踪、离线和在线评估以及数据集管理，并与 LangChain 生态深度集成。Langfuse 提供类似能力，是面向有数据驻留（data residency）要求团队的自托管开源替代品。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p><a href="https://arize.com/">Arize</a> offers Phoenix, an open-source platform for LLM tracing, debugging, and offline or online evaluations, and AX, a SaaS offering that extends Phoenix for scale, optimization and monitoring.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>Arize 提供 Phoenix——一个用于 LLM 追踪、调试以及离线/在线评估的开源平台；以及 AX——把 Phoenix 扩展到规模化、优化和监控的 SaaS 产品。</p></div>
+  </div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Many teams combine multiple tools, roll their own eval framework, or just use simple evaluation scripts as a starting point. We find that while frameworks can be a valuable way to accelerate progress and standardize, they’re only as good as the eval tasks you run through them. It’s often best to quickly pick a framework that fits your workflow, then invest your energy in the evals themselves by iterating on high-quality test cases and graders.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>许多团队会组合多种工具、自研评估框架，或者干脆从简单的评估脚本起步。我们的体会是：框架确实是加速进展、统一标准的好办法，但它的价值取决于你用它跑什么样的评估任务。通常最好的做法是：快速挑一个契合工作流的框架，然后把精力真正投入到评估本身——打磨高质量的测试用例和评分器。</p></div>
+  </div>
+</section>
+
+<section class="sec" id="s9">
+  <div class="sec-h"><span class="num">09</span><h2>Acknowledgments<span class="zh-h">致谢</span></h2></div>
+
+  <div class="row">
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Written by Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, and Jiri De Jonghe. We’re also grateful to David Hershey, Gian Segato, Mike Merrill, Alex Shaw, Nicholas Carlini, Ethan Dixon, Pedram Navid, Jake Eaton, Alyssa Baum, Lina Tawfik, Karen Zhou, Alexander Bricken, Sam Kennedy, Robert Ying, and others for their contributions. Special thanks to the customers and partners we have learned from through collaborating on evals, including iGent, Cognition, Bolt, Sierra, Vals.ai, Macroscope, PromptLayer, Stripe, Shopify, the Terminal Bench team, and more. This work reflects the collective efforts of several teams who helped develop the practice of evaluations at Anthropic.</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>作者：Mikaela Grace、Jeremy Hadfield、Rodrigo Olivares 和 Jiri De Jonghe。感谢 David Hershey、Gian Segato、Mike Merrill、Alex Shaw、Nicholas Carlini、Ethan Dixon、Pedram Navid、Jake Eaton、Alyssa Baum、Lina Tawfik、Karen Zhou、Alexander Bricken、Sam Kennedy、Robert Ying 等同事的贡献。特别感谢在评估合作中让我们获益良多的客户与伙伴，包括 iGent、Cognition、Bolt、Sierra、Vals.ai、Macroscope、PromptLayer、Stripe、Shopify、Terminal Bench 团队等。本工作体现了 Anthropic 多个团队在评估实践上的共同努力。</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>原文版权归 Anthropic 所有；本页为学习用途的逐段中文对照译文，音标为英式 IPA 标注，仅供理解参考。翻译日期：2026 年 12 月 28 日。</p>
+</footer>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('ipaBtn');
+  btn.addEventListener('click',function(){
+    var off=document.body.classList.toggle('no-ipa');
+    btn.textContent=off?'显示音标':'隐藏音标';
+    btn.setAttribute('aria-pressed', String(!off));
+  });
+})();
+</script>
+</body>
+</html>

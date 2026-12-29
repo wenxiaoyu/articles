@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>好文章，精选</title>
+<meta name="description" content="精选文章与译文的静态阅读站。">
+<style>
+:root{
+  --paper:#fbfaf7; --ink:#1c1f25; --muted:#5d6372; --line:#e3e1d8; --soft:#f2f0e9; --accent:#2f5d50;
+  --zh:ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --en:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#14161a; --ink:#e7e8ea; --muted:#9aa1b0; --line:#2b2f37; --soft:#1c2027; --accent:#84c7b2; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--zh);font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:56px 24px 96px}
+header{border-bottom:2px solid var(--ink);padding-bottom:20px}
+h1{font-size:1.9rem;line-height:1.3;margin:0;font-weight:600;text-wrap:balance;letter-spacing:0}
+.sub{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+ol.list{list-style:none;margin:0;padding:0}
+ol.list li{border-bottom:1px solid var(--line);padding:22px 0}
+ol.list a{color:var(--ink);text-decoration:none;display:block}
+ol.list a:hover .t{color:var(--accent)}
+.t{font-family:var(--en);font-size:1.28rem;line-height:1.35;font-weight:600;margin:0 0 4px;text-wrap:balance}
+.t .zh{display:block;font-family:var(--zh);font-size:1rem;color:var(--muted);font-weight:500;margin-top:2px}
+.desc{color:var(--muted);font-size:.88rem;margin:4px 0 0;line-height:1.7}
+.tags{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;padding:0;list-style:none;font-size:.8rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:44px;padding-top:16px;color:var(--muted);font-size:.82rem;line-height:1.8}
+footer a{color:var(--accent)}
+@media (max-width:600px){ .wrap{padding:32px 18px 64px} h1{font-size:1.5rem} .t{font-size:1.1rem} }
+@media print{ body{background:#fff;color:#000} .wrap{padding:0} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>好文章，精选</h1>
+    <p class="sub">值得慢读的文章与译文，静态站点 · GitHub Pages 自动部署</p>
+  </header>
+
+  <ol class="list">
+    <li>
+      <a href="demystifying-evals-for-ai-agents/">
+        <p class="t">Demystifying evals for AI agents<span class="zh">揭开 AI 智能体评估的面纱 · 中英对照全文</span></p>
+      </a>
+      <p class="desc">Anthropic Engineering，2026 年 1 月 9 日。逐段左右对照翻译（左原文、右译文），生僻词与术语标注英式音标，含 4 张原文配图。</p>
+      <ul class="tags"><li>Anthropic</li><li>AI 智能体</li><li>评估</li><li>中英对照</li><li>2026-12-28</li></ul>
+    </li>
+  </ol>
+
+  <footer>
+    <p>原文版权归原作者所有；译文仅供学习参考。仓库：<a href="https://github.com/wenxiaoyu/articles">github.com/wenxiaoyu/articles</a></p>
+  </footer>
+</div>
+</body>
+</html>
