@@ -91,11 +91,13 @@ footer a{color:var(--accent)}
 
 figure.fig{margin:0;padding:22px 0;border-top:1px solid var(--line)}
 figure.fig img{display:block;width:100%;max-width:860px;height:auto;border:1px solid var(--line);border-radius:6px}
-figure.fig figcaption{margin-top:8px;color:var(--muted);font-size:.85rem;line-height:1.6}
+figure.fig figcaption{margin-top:8px;max-width:860px;color:var(--muted);font-size:.85rem;line-height:1.6}
 figure.fig .en-c{font-family:var(--en);font-style:italic;font-size:.95rem}
 .col.en a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .col.en a:hover{text-decoration-thickness:2px}
 h3.sub-h{margin:0;font-weight:600}
+.tbl.rec td:first-child{font-family:var(--mono);white-space:nowrap}
+.tbl.rec td:nth-child(2){font-family:var(--mono);white-space:nowrap}
 @media (prefers-color-scheme: dark){figure.fig img{filter:brightness(.9)}}
 @page{margin:16mm}
 @media print{
@@ -137,7 +139,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
 <main>
 <section class="sec" id="intro">
   <div class="row">
-    <div class="col en" lang="en" data-l="原文 · EN"><p>Many problems have a <em>generator–verifier</em>gap<span class="ipa">/ˈverɪfaɪə(r)/</span>: it’s often far easier to verify that a solution is correct than to come up with one. Sudoku<span class="ipa">/suːˈdəʊkuː/</span> is a classic example. It’s simple to check the solution (just count the numbers in each row, column, and box), but finding that solution can take a long time. Many ambitious<span class="ipa">/æmˈbɪʃəs/</span> Claude projects have relied on this gap: formalizing<span class="ipa">/ˈfɔːməlaɪzɪŋ/</span> <a href="https://alpo.ge/remark.pdf">proofs</a> in mathematics or <a href="https://bun.com/blog/bun-in-rust">migrating</a> large, well-tested codebases<span class="ipa">/ˈkəʊdbeɪsɪz/</span> are tasks Claude can take on as long as it has a reliable way to verify its work.</p></div>
+    <div class="col en" lang="en" data-l="原文 · EN"><p>Many problems have a <em>generator–verifier<span class="ipa">/ˈverɪfaɪə(r)/</span></em> gap: it’s often far easier to verify that a solution is correct than to come up with one. Sudoku<span class="ipa">/suːˈdəʊkuː/</span> is a classic example. It’s simple to check the solution (just count the numbers in each row, column, and box), but finding that solution can take a long time. Many ambitious<span class="ipa">/æmˈbɪʃəs/</span> Claude projects have relied on this gap: formalizing<span class="ipa">/ˈfɔːməlaɪzɪŋ/</span> <a href="https://alpo.ge/remark.pdf">proofs</a> in mathematics or <a href="https://bun.com/blog/bun-in-rust">migrating</a> large, well-tested codebases<span class="ipa">/ˈkəʊdbeɪsɪz/</span> are tasks Claude can take on as long as it has a reliable way to verify its work.</p></div>
     <div class="col zh" data-l="译文 · 中文"><p>很多问题都存在一道“生成—验证”鸿沟：验证一个解法是否正确，往往比想出一个解法容易得多。数独（Sudoku）就是经典例子——检查答案很简单（数一数每行、每列、每个宫里各有几个数字即可），但找到答案可能要花很长时间。Claude 的许多雄心勃勃的项目都依赖这道鸿沟：在数学中形式化证明，或迁移大型、测试完善的代码库——只要 Claude 有可靠的办法验证自己的工作，这类任务它都能承担。</p></div>
   </div>
 
@@ -183,7 +185,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <div class="row">
-    <div class="col en" lang="en" data-l="原文 · EN"><p>The standard advice if you’re looking for performance gains is thus to rewrite only the parts that are slowing the system down, so that’s where we started. In Rust, we rewrote the code that parses<span class="ipa">/pɑːsɪz/</span> a model’s output and called it from Python. This reduced the API’s CPU usage by about 8% to 10%. However, incremental<span class="ipa">/ˌɪŋkrəˈmentl/</span> solutions often incur<span class="ipa">/ɪnˈkɜː(r)/</span> added complexity, and it’s important to make sure that incremental improvements justify those costs. In our case, the gains didn’t justify the added complexity. Each token now crossed between Python and Rust three times (Figure 2), creating new sources of overhead.</p></div>
+    <div class="col en" lang="en" data-l="原文 · EN"><p>The standard advice if you’re looking for performance gains is thus to rewrite only the parts that are slowing the system down, so that’s where we started. In Rust, we rewrote the code that parses<span class="ipa">/ˈpɑːsɪz/</span> a model’s output and called it from Python. This reduced the API’s CPU usage by about 8% to 10%. However, incremental<span class="ipa">/ˌɪŋkrəˈmentl/</span> solutions often incur<span class="ipa">/ɪnˈkɜː(r)/</span> added complexity, and it’s important to make sure that incremental improvements justify those costs. In our case, the gains didn’t justify the added complexity. Each token now crossed between Python and Rust three times (Figure 2), creating new sources of overhead.</p></div>
     <div class="col zh" data-l="译文 · 中文"><p>因此，想提升性能，常规建议是只重写拖慢系统的那部分——我们也是从这里入手的。我们用 Rust 重写了解析模型输出的代码，并从 Python 调用它。这让 API 的 CPU 使用量下降了约 8% 到 10%。但增量方案往往会带来额外的复杂度，所以必须确认增量收益配得上这些代价。在我们的案例里，收益并不足以抵消多出来的复杂度：现在每个 token 要在 Python 和 Rust 之间往返三次（图 2），又产生了新的开销来源。</p></div>
   </div>
 
@@ -320,11 +322,16 @@ piece:       2                ← where in the prompt
 first diff:  byte 17          ← fingerprint
 python:      190 bytes        ← fingerprint
 rust:        190 bytes        ← fingerprint</pre></div>
-    <div class="col zh" data-l="译文 · 中文"><pre class="code zh-note">step:        build prompt     ← 位于代码的哪一步
-piece:       2                ← 提示词里的第几段
-first diff:  byte 17          ← 指纹：首次出现差异的字节位置
-python:      190 bytes        ← 指纹：Python 版长度
-rust:        190 bytes        ← 指纹：Rust 版长度</pre></div>
+    <div class="col zh" data-l="译文 · 中文"><table class="tbl rec">
+      <thead><tr><th>字段</th><th>示例值</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td>step</td><td>build prompt</td><td>位于代码的哪一步</td></tr>
+        <tr><td>piece</td><td>2</td><td>提示词里的第几段</td></tr>
+        <tr><td>first diff</td><td>byte 17</td><td>指纹：首次差异的字节位置</td></tr>
+        <tr><td>python</td><td>190 bytes</td><td>指纹：Python 版长度</td></tr>
+        <tr><td>rust</td><td>190 bytes</td><td>指纹：Rust 版长度</td></tr>
+      </tbody>
+    </table></div>
   </div>
 
   <div class="row">
@@ -447,7 +454,7 @@ rust:        190 bytes        ← 指纹：Rust 版长度</pre></div>
   </div>
 
   <div class="row">
-    <div class="col en" lang="en" data-l="原文 · EN"><p>The memory loop also encoded some lessons in permanent checks. This included new tests that failed when Rust drifted<span class="ipa">/drɪft/</span> from Python, lints that banned patterns reviewers kept flagging, and later a merge check that required anyone changing the Python code to make a matching change in Rust or request an exemption<span class="ipa">/ɪɡˈzempʃn/</span>.</p></div>
+    <div class="col en" lang="en" data-l="原文 · EN"><p>The memory loop also encoded some lessons in permanent checks. This included new tests that failed when Rust drifted<span class="ipa">/ˈdrɪftɪd/</span> from Python, lints that banned patterns reviewers kept flagging, and later a merge check that required anyone changing the Python code to make a matching change in Rust or request an exemption<span class="ipa">/ɪɡˈzempʃn/</span>.</p></div>
     <div class="col zh" data-l="译文 · 中文"><p>记忆循环还把部分经验固化成了长期检查：一批“Rust 一旦偏离 Python 就失败”的新测试；禁止评审者反复指出的写法的 lint 规则；以及后来的一道合并检查——要求任何改动 Python 代码的人，必须在 Rust 里做对应修改，或者申请豁免。</p></div>
   </div>
 
