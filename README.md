@@ -12,6 +12,9 @@ index.html                              站点首页（文章列表）
 demystifying-evals-for-ai-agents/
   index.html                            文章正文（自包含 HTML）
   assets/                               文中配图
+migrating-api-to-rust/
+  index.html                            文章正文（自包含 HTML）
+  assets/                               文中配图
 scripts/check_site.py                   构建前校验脚本
 .github/workflows/deploy-pages.yml      Pages 自动部署流水线
 ```
