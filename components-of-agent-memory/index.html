@@ -170,7 +170,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig01.webp" alt="Diagram of a memory hierarchy between one session and the next: transcripts, memory notes, memory representations and injected context" loading="lazy">
+    <img src="assets/fig01.webp" alt="记忆层级示意图：会话、对话记录、记忆笔记、记忆表征与注入上下文（Diagram of a memory hierarchy between one session and the next: transcripts, memory notes, memory representations and injected context）" loading="lazy">
     <figcaption><span class="en-c">Claude can use dreaming to organize memory. This can correct mistakes, create notes, build new memory representations, or shape what’s preemptively loaded into future sessions.</span>　图 1：Claude 可以用“做梦”来组织记忆：修正错误、创建笔记、构建新的记忆表征，或者决定哪些内容会预先加载进之后的会话。</figcaption>
   </figure>
 </section>
@@ -194,7 +194,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig02.webp" alt="The same memory hierarchy, with the memory notes layer highlighted: an arrow runs from the session to memory notes, described as salient observations" loading="lazy">
+    <img src="assets/fig02.webp" alt="记忆层级示意图，高亮记忆笔记层：会话中的显著观察直接写入记忆笔记（The same memory hierarchy, with the memory notes layer highlighted: an arrow runs from the session to memory notes, described as salient observations）" loading="lazy">
     <figcaption><span class="en-c">Claude can write notes to memory.</span>　图 2：Claude 可以把笔记写入记忆。</figcaption>
   </figure>
 </section>
@@ -228,7 +228,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig03.webp" alt="Bar chart of mean reward on the CL-Bench database task, stateless baseline versus memory store across models" loading="lazy">
+    <img src="assets/fig03.webp" alt="CL-Bench 数据库任务的平均奖励柱状图，对比各模型无状态基线与记忆存储（Bar chart of mean reward on the CL-Bench database task, stateless baseline versus memory store across models）" loading="lazy">
     <figcaption><span class="en-c">CL-Bench database task, comparing memory with a stateless baseline across models.</span>　图 3：CL-Bench 数据库任务，对比各模型“有记忆”与“无状态基线”的表现。</figcaption>
   </figure>
 
@@ -251,7 +251,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   <div class="sec-h"><span class="num">03</span><h2>Claude has learned to judge salience<span class="zh-h">Claude 学会了判断什么值得记</span></h2></div>
 
   <div class="row">
-    <div class="col en" lang="en" data-l="原文 · EN"><p>We also evaluated Claude’s ability to play <em>Pokémon Red</em><span class="ipa">/ˈpəʊkəmɒn/</span>, a game that <a href="https://www.youtube.com/watch?v=CXhYDOvgpuU">challenges Claude to navigate</a> complex long-horizon tasks, as a test of Claude’s judgment about <em>what</em> to save to memory. At the start of each run, we gave each model a folder of memory files that it could read from and write to while it played (Figure 4).</p></div>
+    <div class="col en" lang="en" data-l="原文 · EN"><p>We also evaluated Claude’s ability to play <em>Pokémon<span class="ipa">/ˈpəʊkəmɒn/</span> Red</em>, a game that <a href="https://www.youtube.com/watch?v=CXhYDOvgpuU">challenges Claude to navigate</a> complex long-horizon tasks, as a test of Claude’s judgment about <em>what</em> to save to memory. At the start of each run, we gave each model a folder of memory files that it could read from and write to while it played (Figure 4).</p></div>
     <div class="col zh" data-l="译文 · 中文"><p>我们还评估了 Claude 玩《宝可梦 红》（Pokémon Red）的能力——这款游戏要求它应对复杂的长周期任务——以此检验它对“什么值得存进记忆”的判断力。每次运行开始时，我们给每个模型一个记忆文件夹，它可以在游戏过程中读写（图 4）。</p></div>
   </div>
 
@@ -266,7 +266,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig04.webp" alt="Two treemaps of Pokémon memory directories at the same scale, where area shows characters of memory. Claude Sonnet 3.7’s is large and crowded, with 413 files; Fable 5’s is much smaller" loading="lazy">
+    <img src="assets/fig04.webp" alt="宝可梦记忆目录树图（面积表示记忆字符数）：Sonnet 3.7 有 413 个文件，Fable 5 小得多（Two treemaps of Pokémon memory directories at the same scale, where area shows characters of memory. Claude Sonnet 3.7’s is large and crowded, with 413 files; Fable 5’s is much smaller）" loading="lazy">
     <figcaption><span class="en-c">Claude’s memory directories for Sonnet 3.7 versus Fable 5 while playing Pokémon.</span>　图 4：玩《宝可梦》时，Sonnet 3.7 与 Fable 5 的记忆目录。</figcaption>
   </figure>
 
@@ -305,7 +305,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig05.webp" alt="Left: bar chart of Sonnet 4.6’s mean reward on the CL-Bench database task: 0.330 at baseline, 0.364 with memory, and 0.641 with memory and refined instruction. Right: change in each model’s gain from memory when told to record only failures" loading="lazy">
+    <img src="assets/fig05.webp" alt="左：Sonnet 4.6 在 CL-Bench 的得分；右：只记录失败时各模型记忆增益的变化（Left: bar chart of Sonnet 4.6’s mean reward on the CL-Bench database task: 0.330 at baseline, 0.364 with memory, and 0.641 with memory and refined instruction. Right: change in each model’s gain from memory when told to record only failures）" loading="lazy">
     <figcaption><span class="en-c">Left: Sonnet 4.6 on the CL-Bench database task with and without prompting to guide memory usage. Right: how much each model’s gain from memory changed when it was told to record only failures.</span>　图 5：左：Sonnet 4.6 在 CL-Bench 数据库任务上，有无引导记忆使用的提示词的对比。右：当被告知“只记录失败”时，各模型从记忆中获得的增益变化。</figcaption>
   </figure>
 
@@ -339,7 +339,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig06.webp" alt="The memory hierarchy with dreaming, highlighting an arrow from the transcripts layer up to the memory notes layer, showing dreaming correcting notes against transcripts" loading="lazy">
+    <img src="assets/fig06.webp" alt="记忆层级与“做梦”：箭头从对话记录指向记忆笔记，表示“做梦”对照对话记录修正笔记（The memory hierarchy with dreaming, highlighting an arrow from the transcripts layer up to the memory notes layer, showing dreaming correcting notes against transcripts）" loading="lazy">
     <figcaption><span class="en-c">Dreaming can correct mistakes in memory.</span>　图 6：“做梦”可以修正记忆中的错误。</figcaption>
   </figure>
 
@@ -354,7 +354,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig07.webp" alt="Two Pokémon map panels with the agent next to a ledge. Left, Raw memory, where the stored note is wrong; right, with the note corrected by dreaming" loading="lazy">
+    <img src="assets/fig07.webp" alt="两幅宝可梦地图：左为未修正的“原始记忆”，右为“做梦”修正笔记后的路径（Two Pokémon map panels with the agent next to a ledge. Left, Raw memory, where the stored note is wrong; right, with the note corrected by dreaming）" loading="lazy">
     <figcaption><span class="en-c">A corrected memory note changed the outcome in Pokémon. With the uncorrected note, Claude says, “Mt Moon is behind me,” heads for the next city, and ends up back on the route it came from. With the note corrected by dreaming, it says, “Now I need to find the Mt Moon cave entrance to re-enter,” and goes back into the cave.</span>　图 7：一条被修正的记忆笔记改变了《宝可梦》里的结果。笔记未修正时，Claude 说“月见山在我身后”，朝下一座城市走去，结果又回到来时的路上；经“做梦”修正后，它说“现在我得找到月见山洞口重新进去”，然后回到了洞里。</figcaption>
   </figure>
 
@@ -369,7 +369,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig08.webp" alt="Line chart of progress toward Cerulean over 3,000 cumulative actions. The memory plus dreaming run reaches Cerulean at action 1,935; the raw memory run falls off" loading="lazy">
+    <img src="assets/fig08.webp" alt="折线图：走向华蓝市的进度，有记忆加“做梦”到达，原始记忆与无记忆都越不过山（Line chart of progress toward Cerulean over 3,000 cumulative actions. The memory plus dreaming run reaches Cerulean at action 1,935; the raw memory run falls off）" loading="lazy">
     <figcaption><span class="en-c">Dreaming corrects the memory, and Claude goes back into the cave and reaches the next city. The run with the uncorrected note (“Raw memory”) never gets past the mountain, and neither does the run with no memory.</span>　图 8：“做梦”修正记忆后，Claude 回到洞里并抵达下一座城市。使用未修正笔记（“原始记忆”）的运行始终没能越过这座山，没有记忆的运行也一样。</figcaption>
   </figure>
 </section>
@@ -382,7 +382,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig09.webp" alt="The memory hierarchy with dreaming, highlighting arrows from transcripts and from memory notes up to the memory representations layer, such as wikis" loading="lazy">
+    <img src="assets/fig09.webp" alt="记忆层级与“做梦”：箭头从对话记录和记忆笔记指向记忆表征层（如维基）（The memory hierarchy with dreaming, highlighting arrows from transcripts and from memory notes up to the memory representations layer, such as wikis）" loading="lazy">
     <figcaption><span class="en-c">Dreaming can build memory representations.</span>　图 9：“做梦”可以构建记忆表征。</figcaption>
   </figure>
 
@@ -393,22 +393,22 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
 
   <div class="row">
     <div class="col en" lang="en" data-l="原文 · EN"><p>Each session built on the progress that agents made in prior sessions, using a shared log to coordinate work. As we scaled dreaming from two sessions to 128, performance on the 25 questions grew from 13% to 48% of graded criteria (Figure 10).</p></div>
-    <div class="col zh" data-l="译文 · 中文"><p>每次会话都在之前会话的成果上继续，用一个共享日志来协调工作。当我们把“做梦”从 2 次会话扩展到 128 次，25 道题上的表现从达标评分项的 13% 提升到了 48%（图 10）。</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>每次会话都在之前会话的成果上继续，用一个共享日志来协调工作。当我们把“做梦”从 2 次会话扩展到 128 次，25 道题的评分项达标率从 13% 升到 48%（图 10）。</p></div>
   </div>
 
   <div class="row">
     <div class="col en" lang="en" data-l="原文 · EN"><p>Claude builds its wikis incrementally<span class="ipa">/ˌɪŋkrəˈmentəli/</span>. After creating an initial wiki, it uses subsequent rounds of dreaming to add to, edit, or prune<span class="ipa">/pruːn/</span> it. In the early rounds of dreaming, Claude’s knowledge is like that of a new employee, and its ability to answer questions based on the wiki alone is limited. The more it dreams, the richer its knowledge map grows, like that of a seasoned<span class="ipa">/ˈsiːznd/</span> employee. In our tests, we found that the wiki helped Claude the most when we also gave it access to a search tool. When it used both search and the wiki, Claude’s aggregate<span class="ipa">/ˈæɡrɪɡət/</span> score rose from 54% to 61% as that wiki grew, compared with 53% when it had access to the search tool alone. Claude’s best score was 48% when it used only the wiki to answer questions. Using search and the wiki also saved about 20,000 tokens per question.</p></div>
-    <div class="col zh" data-l="译文 · 中文"><p>Claude 是逐步构建维基的：先建一个初始版本，再在后续几轮“做梦”中增补、编辑或修剪（prune）。在做梦的早期轮次，Claude 的知识就像一个刚入职的新员工，只靠维基答题的能力有限；梦得越多，它的知识地图就越丰富，像一个经验丰富的老员工。在我们的测试中发现，只有当我们同时给 Claude 一个搜索工具时，维基的帮助才最大：搜索和维基并用时，随着维基增长，Claude 的综合得分从 54% 升到 61%，而只用搜索工具时是 53%；如果只靠维基答题，最好的成绩是 48%。同时使用搜索和维基，每道题还节省了约 20,000 个 token。</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>Claude 是逐步构建维基的：先建一个初始版本，再在后续几轮“做梦”中增补、编辑或修剪（prune）。在做梦的早期轮次，Claude 的知识就像一个刚入职的新员工，只靠维基答题的能力有限；梦得越多，它的知识地图就越丰富，像一个经验丰富的老员工。在我们的测试中，我们发现：只有同时给 Claude 配上搜索工具，维基的帮助才最大。搜索和维基并用时，随着维基增长，Claude 的综合得分从 54% 升到 61%，而只用搜索工具时是 53%；如果只靠维基答题，最好的成绩是 48%。同时使用搜索和维基，每道题还节省了约 20,000 个 token。</p></div>
   </div>
 
   <figure class="fig">
-    <img src="assets/fig10.webp" alt="Center: line chart of graded criteria met as wiki generation grows; wiki plus search tool rises from 54% to 61%, wiki alone rises to 48%. Left and right: example wiki networks after two and 128 sessions" loading="lazy">
+    <img src="assets/fig10.webp" alt="中：随维基增长，25 道题的评分项达标率折线；左右：2 次与 128 次会话后的维基网络示例（Center: line chart of graded criteria met as wiki generation grows; wiki plus search tool rises from 54% to 61%, wiki alone rises to 48%. Left and right: example wiki networks after two and 128 sessions）" loading="lazy">
     <figcaption><span class="en-c">Center: scores on 25 questions about a corpus of documents from a company as Claude built wikis over sequential sessions. Left and right: an example wiki after two and 128 sessions; each dot is a page, and lines join linked pages.</span>　图 10：中：Claude 在连续会话中构建维基时，对某公司文档语料 25 道题的得分。左与右：分别经过 2 次和 128 次会话后的维基示例；每个点是一个页面，连线表示页面之间的链接。</figcaption>
   </figure>
 
   <div class="row">
     <div class="col en" lang="en" data-l="原文 · EN"><p>We wanted to test which kinds of tasks benefited from Claude having a wiki. To do this, we used the <a href="https://github.com/harveyai/harvey-labs">Harvey LAB</a> benchmark along with a collection of documents about a merger<span class="ipa">/ˈmɜːdʒə(r)/</span>. The benchmark gives Claude a set of documents and asks Claude to generate a legal brief<span class="ipa">/briːf/</span> based on their content. The benchmark then grades the brief against a list of criteria. While a tad<span class="ipa">/tæd/</span> less engaging, perhaps, than a Pokémon run, these evaluations give us diverse collections of documents to build wikis from.</p></div>
-    <div class="col zh" data-l="译文 · 中文"><p>我们想测试哪些类型的任务能从 Claude 拥有维基中受益。为此，我们用了 Harvey LAB 基准，以及一批关于一桩并购的文件。该基准给 Claude 一组文件，要求它据此生成一份法律摘要（legal brief），再按一张评分标准表给摘要打分。这些评估也许比玩《宝可梦》少了些乐趣，但它们给我们提供了多样化的文档集合来构建维基。</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>我们想测试，哪些类型的任务能从 Claude“拥有维基”这件事上受益。为此，我们用了 Harvey LAB 基准，以及一批关于一桩并购的文件。该基准给 Claude 一组文件，要求它据此生成一份法律摘要（legal brief），再按一张评分标准表给摘要打分。这些评估也许比玩《宝可梦》少了些乐趣，但它们给我们提供了多样化的文档集合来构建维基。</p></div>
   </div>
 
   <div class="row">
@@ -417,7 +417,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig11.webp" alt="Two diagrams linking graded criteria to source documents. Left, the task where the wiki showed more benefit: most of the 24 criteria connect to two or more documents. Right, a LAB task where the wiki showed no clear gain" loading="lazy">
+    <img src="assets/fig11.webp" alt="两幅“评分项—源文档”对应图：左为维基收益更大的任务，右为维基无明显收益的 LAB 任务（Two diagrams linking graded criteria to source documents. Left, the task where the wiki showed more benefit: most of the 24 criteria connect to two or more documents. Right, a LAB task where the wiki showed no clear gain）" loading="lazy">
     <figcaption><span class="en-c">Each panel lists what was graded (left) and the source documents needed to meet each one (right). Left: 24 questions about a merger, which can be answered by looking at mostly public filings. More than half of the criteria required combining information from several documents. Right: a LAB task where the wiki showed no clear gain. Most criteria could be met from a single document.</span>　图 11：每个面板列出被打分的条目（左）以及满足每条所需用到的源文件（右）。左：关于一桩并购的 24 道问题，大多靠公开申报文件就能回答，其中过半评分项需要综合多份文件的信息。右：一个维基没有明显收益的 LAB 任务，大多数评分项从单份文件即可满足。</figcaption>
   </figure>
 
@@ -427,7 +427,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig12.webp" alt="Diagram of a wiki build and second pass: a corpus of 10 documents, 115 KB of text, becomes a wiki that is larger than the source documents" loading="lazy">
+    <img src="assets/fig12.webp" alt="维基构建与第二轮流程示意：10 份文档、115 KB 文本的语料变成了比原始文件更大的维基（Diagram of a wiki build and second pass: a corpus of 10 documents, 115 KB of text, becomes a wiki that is larger than the source documents）" loading="lazy">
     <figcaption><span class="en-c">The wiki grew to be larger than the raw files.</span>　图 12：维基长得比原始文件还大。</figcaption>
   </figure>
 </section>
@@ -451,7 +451,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig13.webp" alt="The memory hierarchy with dreaming, highlighting arrows from transcripts and from memory representations up to the injected context layer at the top, which feeds every session" loading="lazy">
+    <img src="assets/fig13.webp" alt="记忆层级与“做梦”：箭头从对话记录和记忆表征指向最上层的注入上下文，供每个会话使用（The memory hierarchy with dreaming, highlighting arrows from transcripts and from memory representations up to the injected context layer at the top, which feeds every session）" loading="lazy">
     <figcaption><span class="en-c">Dreaming can write to the top of the memory hierarchy. Injected context is loaded into every session, and the layers below it are read or searched when Claude needs them.</span>　图 13：“做梦”可以写入记忆层级的顶端。注入的上下文会在每个会话中加载，其下各层则在 Claude 需要时被读取或搜索。</figcaption>
   </figure>
 </section>
@@ -474,7 +474,7 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
   </div>
 
   <figure class="fig">
-    <img src="assets/fig14.webp" alt="Before: four agents write to the same shared page, provisions.md, and one agent’s save erases another’s lines; 41 of 57 graded facts survived. After: one agent per contract, 57 of 57 facts survived" loading="lazy">
+    <img src="assets/fig14.webp" alt="改指令前后进入维基的合同事实数：左为共享页面 57 条留下 41 条，右为每份合同一页 57 条全留（Before: four agents write to the same shared page, provisions.md, and one agent’s save erases another’s lines; 41 of 57 graded facts survived. After: one agent per contract, 57 of 57 facts survived）" loading="lazy">
     <figcaption><span class="en-c">How many graded contract facts made it into the wiki, before and after instructions changed. Left: several agents writing to one shared page; 41 of 57 facts survived. Right: one agent per contract, each writing its own page and quoting terms word for word; 57 of 57 facts survived.</span>　图 14：指令调整前后，有多少个评分用的合同事实进入了维基。左：多个智能体写同一个共享页面，57 个事实中只留下 41 个。右：每份合同由一个智能体负责，各写自己的页面并逐字引用条款，57 个事实全部保留。</figcaption>
   </figure>
 
@@ -504,11 +504,11 @@ code{font-family:var(--mono);font-size:.85em;background:var(--soft);padding:1px 
 
   <div class="row">
     <div class="col en" lang="en" data-l="原文 · EN"><p>When building the wikis for the LAB benchmark (as an example, see Figure 14), sometimes Claude would link to pages that hadn’t yet been created. A second dreaming pass closed many of these gaps. On one task (Figure 15), dreaming found nine links to a missing page in the wiki and repointed<span class="ipa">/ˌriːˈpɔɪntɪd/</span> them to an existing page for the same document. It also added three new pages, including an index, to improve the wiki.</p></div>
-    <div class="col zh" data-l="译文 · 中文"><p>在为 LAB 基准构建维基时（示例见图 14），Claude 有时会链接到还没创建的页面。再跑一轮“做梦”，就补上了其中许多缺口。在一项任务里（图 15），“做梦”发现维基里有九条链接指向一个不存在的页面，把它们改指向同一份文档已有的页面；它还新增了三个页面（其中一个是索引）来完善维基。</p></div>
+    <div class="col zh" data-l="译文 · 中文"><p>在为 LAB 基准构建维基时（示例见图 14），Claude 有时会链接到还没创建的页面。再跑一轮“做梦”，就补上了其中许多缺口。在一项任务里（图 15），“做梦”发现维基里有 9 条链接指向一个不存在的页面，把它们改指向同一份文档已有的页面；它还新增了 3 个页面（其中一个是索引）来完善维基。</p></div>
   </div>
 
   <figure class="fig">
-    <img src="assets/fig15.webp" alt="Two network graphs of a wiki. Before the second pass: 38 entries and 225 links, with nine links pointing to a missing page. After: the links are repointed and new pages are added" loading="lazy">
+    <img src="assets/fig15.webp" alt="维基网络图前后对比：第二轮“做梦”前 38 个条目、225 条链接，其中 9 条指向不存在的页面（Two network graphs of a wiki. Before the second pass: 38 entries and 225 links, with nine links pointing to a missing page. After: the links are repointed and new pages are added）" loading="lazy">
     <figcaption><span class="en-c">The wiki before and after a second dreaming pass.</span>　图 15：第二轮“做梦”前后的维基。</figcaption>
   </figure>
 </section>
